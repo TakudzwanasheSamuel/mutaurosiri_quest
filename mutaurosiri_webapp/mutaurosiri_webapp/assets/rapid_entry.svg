@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title desc">
+<title>Rapid entry</title>
+<desc>Rapid entry illustration for learning clue</desc>
+<rect width="800" height="520" fill="#f8fafc"/>
+<rect x="20" y="20" width="760" height="480" rx="28" fill="white" stroke="#cbd5e1" stroke-width="2"/>
+
+<rect x="140" y="170" width="220" height="220" rx="18" fill="#f8fafc" stroke="#475569" stroke-width="6"/>
+<rect x="220" y="230" width="90" height="160" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/>
+<path d="M470 280 L640 280" stroke="#ef4444" stroke-width="12" stroke-dasharray="18 14"/>
+<polygon points="640,280 600,255 600,305" fill="#ef4444"/>
+<circle cx="420" cy="280" r="18" fill="#ef4444"/>
+<text x="400" y="105" font-size="34" text-anchor="middle" fill="#0f172a" font-family="Arial">Rapid Entry</text>
+
+</svg>

@@ -8,11 +8,14 @@ const MUTE_KEY = 'nhaka_audio_muted';
 const LOOP_VOL = 0.3;
 const SFX_VOL = 0.55;
 
+/** option-select.wav · success-bell.wav · wrong-answer-fail-notification.wav */
 const SFX_SRCS = [
   '/sounds/option-select.wav',
   '/sounds/success-bell.wav',
   '/sounds/wrong-answer-fail-notification.wav',
 ] as const;
+
+const GAME_LOOP_SRC = '/sounds/game-sound-loop.mp3';
 
 interface AudioManagerAPI {
   playClick: () => void;
@@ -101,7 +104,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       toggleMute, isMuted,
     }}>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio ref={gameRef} src="/sounds/game-sound-loop.mp3" loop preload="auto" />
+      <audio ref={gameRef} src={GAME_LOOP_SRC} loop preload="auto" />
       {children}
     </AudioCtx.Provider>
   );

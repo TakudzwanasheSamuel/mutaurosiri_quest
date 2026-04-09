@@ -1,21 +1,17 @@
 {
-  "name": "Nhaka Mutupo — Totem Match",
-  "short_name": "Nhaka Mutupo",
-  "description": "Discover Zimbabwean heritage through a fun totem matching game.",
+  "name": "Mutaurosiri Quest",
+  "short_name": "Mutaurosiri",
+  "description": "Learn Shona proverbs, metaphors, and ideophones with illustrated clues and heritage-based learning.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1b3a",
   "theme_color": "#0b1b3a",
   "icons": [
     {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/icon-512.png",
+      "src": "/mutauro_siri_logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

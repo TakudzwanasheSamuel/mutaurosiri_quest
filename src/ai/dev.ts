@@ -1,4 +1,5 @@
-import { config } from 'dotenv';
-config();
-
-import '@/ai/flows/generate-praise-poem-on-match.ts';
+/**
+ * Placeholder for future Genkit / AI flows (e.g. explanations).
+ * Mutaurosiri Quest does not register flows here yet.
+ */
+export {};

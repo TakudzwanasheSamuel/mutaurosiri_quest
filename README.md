@@ -1,140 +1,111 @@
-# Nhaka Mutupo — Totem Match
+# Mutaurosiri Quest
 
-**Nhaka Mutupo** (meaning *Heritage Totem*) is a Progressive Web Application that digitizes and preserves Zimbabwean cultural heritage through a gamified totem matching experience. Players flip cards to discover and match clan totems (*mitupo*), learning their praise poems (*nhetembo*) along the way.
+**Mutaurosiri Quest** is a Progressive Web App for learning **Shona oral literature**: **proverbs** (*tsumo*), **metaphors** (*madimikira*), and **ideophones** (*nyaudzosingwi*). It supports heritage-based and bilingual learning with **illustrated clue images**, **text answers**, **pronunciation** via the Web Speech API, and **local progress** stored in the browser.
+
+The canonical app lives in this repo (Next.js). A static **HTML/CSS/JS prototype** is kept under [`mutaurosiri_webapp/mutaurosiri_webapp/`](mutaurosiri_webapp/mutaurosiri_webapp/) for reference.
 
 ## Features
 
-- **Three Difficulty Levels** — The Cub (4×4), The Explorer (4×5), The Totem Master (6×6)
-- **Weighted Scoring** — Starts at 500 points with bonuses for streaks, accuracy, and speed
-- **Badge System** — Gold, Silver, Bronze tiers based on combined performance metrics
-- **AI Praise Poems** — Matches trigger AI-generated *nhetembo* via Google Genkit
-- **Glassmorphic UI** — Frosted-glass panels with backdrop blur throughout
-- **Cultural Card Backs** — Great Zimbabwe chevron and basket-weave SVG patterns
-- **Framer Motion Animations** — Spring hover/tap effects on cards with match confetti bursts
-- **Typewriter Effect** — Praise poems revealed character-by-character in the match overlay
-- **Full Audio System** — Game loop, SFX for clicks/matches/mismatches, global mute toggle persisted in localStorage
-- **Full-Viewport Layout** — h-screen flex layout with zero wasted space, responsive mobile stats header
-- **PWA Ready** — Installable with manifest, offline-capable asset strategy (inline SVG totems)
-- **SCORM Compatible** — Score and completion data structured for LMS integration
+- **Three genres** — Proverbs, metaphors, ideophones; shuffle pools per category
+- **Clue images** — SVG assets in `public/mutaurosiri/`; optional teacher-defined image paths
+- **Answer checking** — Normalised text + optional accepted alternatives (as in the prototype)
+- **Hints, lives, streak, score, ranks** — Same game loop flavour as the reference webapp
+- **Speech** — Speak prompt / answer; prefers Shona/Zimbabwe voices when the OS exposes them
+- **Teacher / admin** — Route [`/teacher`](src/app/teacher/page.tsx): PIN lock, add items, export JSON, change PIN (default **1234**)
+- **Persistence** — `localStorage` keys: `mutaurosiri_state_v1`, `mutaurosiri_custom_data_v1`, `mutaurosiri_teacher_pin_v1`
+- **Audio** — Background loop while playing; SFX for UI, correct, and wrong answers
+- **Branding** — Logo [`public/mutauro_siri_logo.png`](public/mutauro_siri_logo.png); favicon via [`src/app/icon.png`](src/app/icon.png) / [`apple-icon.png`](src/app/apple-icon.png)
+- **UI** — Tailwind, glass-style panels, Lucide icons, Framer Motion on landing
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
-|---|---|
-| Framework | Next.js 15 (App Router, Turbopack) |
+|--------|------------|
+| Framework | Next.js 15 (App Router, Turbopack dev) |
 | UI | React 19, Tailwind CSS, Framer Motion |
-| AI | Google Genkit + Google Generative AI |
-| State | React Context (GameContext, AudioContext) |
-| Audio | Web Audio API + HTML5 Audio elements |
-| Effects | canvas-confetti |
-| Components | Radix UI primitives, shadcn/ui |
+| Icons | Lucide React |
+| State | `MutaurosiriProvider`, `AudioProvider` |
+| Audio | HTML5 `Audio` + Web Audio for SFX |
+| Components | Radix UI / shadcn-style primitives |
 | Language | TypeScript 5 |
 
-## Getting Started
+## Prerequisites
 
-### Prerequisites
+- **Node.js** 18+
+- **npm** (or pnpm/yarn)
 
-- Node.js 18+
-- npm or yarn
+## Scripts
 
-### Install
+| Command | Description |
+|---------|-------------|
+| `npm install` | Install dependencies |
+| `npm run dev` | Dev server at [http://localhost:9002](http://localhost:9002) |
+| `npm run build` | Production build |
+| `npm start` | Run production server (after `build`) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
 
-```bash
-npm install
-```
-
-### Development
-
-```bash
-npm run dev
-```
-
-Opens at [http://localhost:9002](http://localhost:9002).
-
-### AI Praise Poems (optional)
-
-To enable AI-generated praise poems on match, start the Genkit dev server:
-
-```bash
-npm run genkit:dev
-```
-
-Requires a `GOOGLE_API_KEY` environment variable.
-
-### Build
-
-```bash
-npm run build
-npm start
-```
-
-### Type Check
-
-```bash
-npm run typecheck
-```
-
-## Project Structure
+## Project structure
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx          # Root layout, providers, fonts, favicon
-│   ├── page.tsx            # Landing screen + game board (single-page)
-│   ├── globals.css         # Glassmorphism, card patterns, animations
-│   └── icon.png            # Favicon (auto-detected by Next.js)
+│   ├── layout.tsx          # Root layout, providers, fonts
+│   ├── page.tsx            # Landing + play (learner UI)
+│   ├── globals.css         # Game / glass styles
+│   ├── teacher/page.tsx    # Teacher admin panel
+│   ├── icon.png            # Favicon (copy of logo; picked up by Next.js)
+│   └── apple-icon.png      # Apple touch icon
 ├── context/
-│   ├── GameContext.tsx      # Game state, scoring, badge computation
-│   └── AudioContext.tsx     # Centralized audio manager with loops + SFX
+│   ├── MutaurosiriContext.tsx   # Categories, pool, scoring, speech, teacher hooks
+│   └── AudioContext.tsx         # Loop + SFX, mute (localStorage)
 ├── components/
-│   ├── game/
-│   │   ├── TotemCard.tsx    # Flip card with Framer Motion + confetti burst
-│   │   └── MatchModal.tsx   # Glassmorphic overlay with typewriter nhetembo
+│   ├── mutaurosiri/        # IconRound, CategoryIcon
 │   └── layout/
-│       └── Header.tsx       # Logo, difficulty select, mute toggle
-├── constants/
-│   └── totems.ts           # 19 totems with inline SVG data URIs + nhetembo
-├── hooks/
-│   ├── use-audio.ts        # Re-exports AudioContext hook
-│   └── use-mobile.tsx      # Mobile breakpoint detection
+│       └── Header.tsx
+├── data/
+│   └── mutaurosiri.ts      # Bundled items + category labels
+├── lib/
+│   ├── mutaurosiri-utils.ts     # normalise, merge, image URLs, storage helpers
+│   └── mutaurosiri-item-icons.ts # Lucide map per item id for clue headers
 └── ai/
-    └── flows/
-        └── generate-praise-poem-on-match.ts  # Genkit AI flow
+    └── dev.ts              # Placeholder (no Genkit flows in this app)
+
 public/
-├── sounds/
-│   ├── game-sound-loop.mp3
-│   ├── option-select.wav
-│   ├── success-bell.wav
-│   └── wrong-answer-fail-notification.wav
-├── picture.png             # Hero logo on landing screen
-├── app-logo.png            # Source logo (708×727)
-├── favicon-32.png          # Browser tab icon
-├── favicon-48.png          # High-DPI tab icon
-├── icon-192.png            # PWA icon
-├── icon-512.png            # PWA splash icon
+├── mutauro_siri_logo.png   # Marketing / manifest / explicit asset URL
+├── mutaurosiri/            # Clue SVGs
+├── sounds/                 # game-sound-loop.mp3, option-select.wav, success, wrong
 └── manifest.json           # PWA manifest
+
+mutaurosiri_webapp/         # Original static prototype (reference only)
 ```
 
-## How the Game Works
+## Audio
 
-1. Choose a difficulty on the landing screen and press **Start the Adventure**
-2. Flip cards to reveal totems — match two of the same totem to score
-3. **Match bonus:** +40 points + streak × 6 for consecutive matches
-4. **Mismatch penalty:** −18 points, streak resets
-5. **Time pressure:** −0.25 points per second
-6. On completion, a final bonus is awarded for accuracy and speed
-7. Badges are calculated from accuracy %, time, and move count vs difficulty thresholds
+| Event | File |
+|--------|------|
+| Play session active | `public/sounds/game-sound-loop.mp3` (loop) |
+| Buttons / genre / header actions | `public/sounds/option-select.wav` |
+| Correct answer | `public/sounds/success-bell.wav` |
+| Wrong answer | `public/sounds/wrong-answer-fail-notification.wav` |
 
-## Audio Map
+Mute preference is stored separately (`nhaka_audio_muted` in `AudioContext`).
 
-| Event | Sound |
-|---|---|
-| Game starts | `game-sound-loop.mp3` (loop) |
-| Card flip | `option-select.wav` |
-| Match found | `success-bell.wav` + confetti |
-| Mismatch | `wrong-answer-fail-notification.wav` |
-| Game complete | Loop stops + celebratory confetti |
+## Teacher content
+
+- Unlock with PIN (initial default **1234**).
+- New items need prompt, answer, clue, English, explanation, difficulty, and image path (e.g. `/mutaurosiri/your.svg`).
+- **Export** downloads `mutaurosiri_teacher_content.json` (custom items only).
+
+## PWA / icons
+
+- [`public/manifest.json`](public/manifest.json) references the logo.
+- For the **browser tab**, Next.js uses `src/app/icon.png`. Keep it in sync with the logo if you change branding (replace the file or recopy from `public/mutauro_siri_logo.png`). Very large PNGs work but smaller files (e.g. 512×512) load faster.
+
+## Remote repository
+
+Upstream example: [github.com/TakudzwanasheSamuel/mutaurosiri_quest](https://github.com/TakudzwanasheSamuel/mutaurosiri_quest).
 
 ## License
 
-This project was developed  to showcase indigenous knowledge integration through modern technology.
+This project was developed to showcase indigenous knowledge integration through modern technology.

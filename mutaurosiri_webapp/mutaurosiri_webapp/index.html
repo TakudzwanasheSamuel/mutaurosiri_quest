@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutaurosiri Quest</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <section class="topbar">
+      <div class="panel hero">
+        <div class="small">Heritage-based gamified learning web app</div>
+        <h1>Mutaurosiri Quest</h1>
+        <p>Learn Shona proverbs, metaphors, and ideophones with illustrated clues, pronunciation support, teacher editing tools, and saved learner progress.</p>
+      </div>
+      <div class="panel stats" id="stats"></div>
+    </section>
+
+    <section class="main">
+      <div class="left">
+        <div class="panel card">
+          <div class="tabs" id="tabs"></div>
+          <div class="badges">
+            <span class="badge" id="levelBadge">Level 1</span>
+            <span class="badge" id="rankBadge">Starter</span>
+            <span class="badge" id="saveBadge">Auto-save: localStorage</span>
+          </div>
+
+          <div class="progressWrap">
+            <div class="progressMeta">
+              <span>Progress</span>
+              <span id="progressText">1 / 5</span>
+            </div>
+            <div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+          </div>
+
+          <div class="contentGrid">
+            <div>
+              <div class="small">Prompt</div>
+              <div class="prompt" id="prompt"></div>
+              <div class="clueBox">
+                <strong>Clue</strong>
+                <div id="clueText" style="margin-top:8px"></div>
+              </div>
+
+              <div class="controls">
+                <button class="outline" id="hintBtn">Show hint</button>
+                <button class="outline" id="speakBtn">Speak prompt</button>
+                <button class="outline" id="speakAnsBtn">Speak answer</button>
+              </div>
+
+              <div style="margin-top:14px">
+                <input id="answerInput" placeholder="Type the missing phrase or meaning" />
+              </div>
+
+              <div class="controls">
+                <button class="primary" id="submitBtn">Submit answer</button>
+                <button class="secondary" id="skipBtn">Skip</button>
+                <button class="outline" id="resetBtn">Reset</button>
+              </div>
+
+              <div id="feedbackBox" class="feedback hidden" style="margin-top:16px"></div>
+              <div id="pauseBox" class="warn hidden" style="margin-top:16px">
+                <strong>Challenge paused.</strong> You have used all your lives. Reset to continue.
+              </div>
+            </div>
+
+            <div>
+              <div class="imageWrap">
+                <img id="clueImage" alt="Illustration for the learning clue" />
+              </div>
+              <div class="small" style="margin-top:8px">Illustrated clue card</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel card">
+          <h2 style="margin-top:0">Teacher / Admin Panel</h2>
+          <p class="small">Use the local teacher panel to add new learning items. Items are saved in the browser. Default PIN: <span class="kbd">1234</span></p>
+
+          <div id="adminLocked">
+            <div style="max-width:320px">
+              <input id="adminPin" type="password" placeholder="Enter teacher PIN" />
+            </div>
+            <div class="controls">
+              <button class="primary" id="unlockAdminBtn">Unlock panel</button>
+            </div>
+            <div id="pinFeedback" class="small"></div>
+          </div>
+
+          <div id="adminPanel" class="hidden">
+            <div class="teacher-grid">
+              <div>
+                <label>Category</label>
+                <select id="newCategory">
+                  <option value="proverbs">Tsumo / Proverbs</option>
+                  <option value="metaphors">Madimikira / Metaphors</option>
+                  <option value="ideophones">Nyaudzosingwi / Ideophones</option>
+                </select>
+              </div>
+              <div>
+                <label>Difficulty</label>
+                <select id="newDifficulty">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="teacher-grid">
+              <div>
+                <label>Prompt</label>
+                <input id="newPrompt" />
+              </div>
+              <div>
+                <label>Answer</label>
+                <input id="newAnswer" />
+              </div>
+            </div>
+
+            <div class="teacher-grid">
+              <div>
+                <label>English meaning</label>
+                <input id="newEnglish" />
+              </div>
+              <div>
+                <label>Accepted alternatives (comma-separated)</label>
+                <input id="newAccept" />
+              </div>
+            </div>
+
+            <div>
+              <label>Clue</label>
+              <textarea id="newClue"></textarea>
+            </div>
+
+            <div>
+              <label>Explanation</label>
+              <textarea id="newExplanation"></textarea>
+            </div>
+
+            <div>
+              <label>Image URL or local asset path</label>
+              <input id="newImage" placeholder="Example: assets/my_new_image.svg" />
+            </div>
+
+            <div class="form-actions">
+              <button class="primary" id="addItemBtn">Add learning item</button>
+              <button class="outline" id="exportBtn">Export teacher content</button>
+              <button class="secondary" id="changePinBtn">Change PIN</button>
+            </div>
+            <div id="adminFeedback" class="small" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel card">
+          <h2 style="margin-top:0">Recent attempts</h2>
+          <div class="history-list" id="historyList"></div>
+        </div>
+
+        <div class="panel card">
+          <h2 style="margin-top:0">How this version works</h2>
+          <div class="info-list">
+            <div class="info-item">Each clue now has an actual illustrated SVG image in the <strong>assets</strong> folder.</div>
+            <div class="info-item">Pronunciation uses the browser’s <strong>SpeechSynthesis</strong> engine with a Shona/Zimbabwe language preference when available.</div>
+            <div class="info-item">Learner score, streak, lives, category, attempts, and teacher-added content are saved with <strong>localStorage</strong>.</div>
+            <div class="info-item">The admin panel supports adding new items without editing code.</div>
+            <div class="info-item">A Firebase-ready hook is included in the script comments for future cloud sync.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Open <strong>index.html</strong> in a browser to run the app locally.
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
