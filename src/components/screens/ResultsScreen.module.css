@@ -1,0 +1,131 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 0;
+}
+
+.main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.tally {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 2px solid var(--line);
+}
+
+.tally > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 6px;
+}
+
+.tally > div + div {
+  border-left: 2px solid var(--line);
+}
+
+.tally dt {
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.tally dd {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tally .rank {
+  font-size: var(--text-md);
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+.review {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  text-align: left;
+}
+
+.review li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.review img {
+  width: 84px;
+  height: 63px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.review p {
+  flex: 1;
+  min-width: 0;
+}
+
+.saying,
+.meaning {
+  display: block;
+  line-height: 1.25;
+}
+
+.saying {
+  font-family: var(--font-display-stack);
+  font-weight: 600;
+}
+
+.meaning {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--ink-soft);
+}
+
+.review [data-outcome='correct'] .mark {
+  background: var(--leaf);
+}
+
+.review [data-outcome='missed'] .mark {
+  background: var(--miss);
+}

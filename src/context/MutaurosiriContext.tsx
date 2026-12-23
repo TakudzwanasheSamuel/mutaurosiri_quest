@@ -26,6 +26,8 @@ import {
   setTeacherPin,
   shuffle,
 } from '@/lib/mutaurosiri-utils';
+import { writeJSON } from '@/lib/storage';
+import type { RoundEntry, RoundOutcome } from '@/lib/round';
 
 export type AppPhase = 'landing' | 'play';
 
@@ -52,9 +54,17 @@ interface PlayPersisted {
   showHint: boolean;
   pool: MutaurosiriItem[];
   appPhase?: AppPhase;
+  round?: RoundEntry[];
+  roundOver?: boolean;
 }
 
 interface MutaurosiriContextValue {
+  /** False until saved progress has been read on the client. */
+  ready: boolean;
+  /** What happened to each question so far this round. */
+  round: RoundEntry[];
+  /** True once the last question of the round has been passed. */
+  roundOver: boolean;
   appPhase: AppPhase;
   merged: MutaurosiriDataset;
   category: MutaurosiriCategory;
@@ -111,7 +121,7 @@ function loadPersisted(): PlayPersisted | null {
 
 function savePersisted(p: PlayPersisted): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(MUTAUROSIRI_STORAGE.state, JSON.stringify(p));
+  writeJSON(MUTAUROSIRI_STORAGE.state, p);
 }
 
 function buildMerged(): MutaurosiriDataset {
@@ -132,6 +142,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
     shuffle([...BASE_DATA.proverbs]),
   );
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [round, setRound] = useState<RoundEntry[]>([]);
+  const [roundOver, setRoundOver] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
 
   const refreshMerged = useCallback(() => {
@@ -151,6 +163,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
       setLives(saved.lives);
       setHistory(saved.history || []);
       setShowHint(saved.showHint);
+      setRound(saved.round ?? []);
+      setRoundOver(saved.roundOver ?? false);
       if (saved.appPhase === 'play') setAppPhase('play');
       const cat = saved.category;
       const list = saved.pool?.length
@@ -175,6 +189,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
       showHint,
       pool,
       appPhase,
+      round,
+      roundOver,
     });
   }, [
     hasHydrated,
@@ -187,6 +203,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
     showHint,
     pool,
     appPhase,
+    round,
+    roundOver,
   ]);
 
   const currentItem = pool[index] ?? null;
@@ -200,6 +218,15 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
 
   const rank = useMemo(() => getRank(score), [score]);
 
+  const clearRound = useCallback(() => {
+    setRound([]);
+    setRoundOver(false);
+  }, []);
+
+  const recordOutcome = useCallback((itemId: number, outcome: RoundOutcome) => {
+    setRound((r) => (r.some((e) => e.itemId === itemId) ? r : [...r, { itemId, outcome }]));
+  }, []);
+
   const startPlay = useCallback(
     (cat?: MutaurosiriCategory) => {
       refreshMerged();
@@ -211,9 +238,10 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
       setIndex(0);
       setFeedback(null);
       setShowHint(false);
+      clearRound();
       setAppPhase('play');
     },
-    [category, refreshMerged],
+    [category, clearRound, refreshMerged],
   );
 
   const goHome = useCallback(() => {
@@ -229,7 +257,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
     setIndex(0);
     setShowHint(false);
     setFeedback(null);
-  }, []);
+    clearRound();
+  }, [clearRound]);
 
   const revealHint = useCallback(() => {
     setShowHint(true);
@@ -238,17 +267,13 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
   const clearFeedback = useCallback(() => setFeedback(null), []);
 
   const moveNext = useCallback(() => {
-    const m = buildMerged();
-    setMerged(m);
+    const item = pool[index];
+    if (item) recordOutcome(item.id, 'skipped');
     setFeedback(null);
     setShowHint(false);
-    if (index < pool.length - 1) {
-      setIndex((i) => i + 1);
-    } else {
-      setPool(shuffle([...m[category]]));
-      setIndex(0);
-    }
-  }, [category, index, pool.length]);
+    if (index < pool.length - 1) setIndex((i) => i + 1);
+    else setRoundOver(true);
+  }, [index, pool, recordOutcome]);
 
   const resetGame = useCallback(() => {
     const m = buildMerged();
@@ -261,7 +286,8 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
     setFeedback(null);
     setPool(shuffle([...m[category]]));
     setIndex(0);
-  }, [category]);
+    clearRound();
+  }, [category, clearRound]);
 
   const submitAnswer = useCallback(
     (answer: string) => {
@@ -290,9 +316,10 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
         };
         return [next, ...h].slice(0, 8);
       });
+      recordOutcome(item.id, ok ? 'correct' : 'missed');
       setFeedback({ correct: ok, item });
     },
-    [category, index, lives, pool, showHint, streak],
+    [category, index, lives, pool, recordOutcome, showHint, streak],
   );
 
   useEffect(() => {
@@ -382,6 +409,9 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
 
   const value = useMemo<MutaurosiriContextValue>(
     () => ({
+      ready: hasHydrated,
+      round,
+      roundOver,
       appPhase,
       merged,
       category,
@@ -411,6 +441,9 @@ export function MutaurosiriProvider({ children }: { children: React.ReactNode })
       changeTeacherPin,
     }),
     [
+      hasHydrated,
+      round,
+      roundOver,
       appPhase,
       merged,
       category,

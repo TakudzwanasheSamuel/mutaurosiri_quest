@@ -1,0 +1,161 @@
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.picture {
+  width: auto;
+  height: clamp(150px, 27dvh, 250px);
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+/* ── Proverb: two stones that join ───────────────────────────── */
+
+.stones {
+  display: grid;
+  gap: 26px;
+  transition: gap 0.35s cubic-bezier(0.5, 0, 0.3, 1.5);
+}
+
+.stones[data-state='correct'],
+.stones[data-state='missed'] {
+  gap: 0;
+}
+
+.stoneTop,
+.stoneBottom {
+  position: relative;
+  text-align: center;
+  font-family: var(--font-display-stack);
+  font-size: clamp(1.375rem, 6.5vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.stoneTop {
+  z-index: 1;
+  padding: 18px 16px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-lg) var(--radius-lg) 6px 6px;
+}
+
+/* The tab that fits into the stone below. */
+.stoneTop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  width: 64px;
+  height: 15px;
+  margin-left: -32px;
+  background: var(--accent);
+  border-radius: 0 0 10px 10px;
+}
+
+.stoneBottom {
+  padding: 24px 14px 14px;
+  background: var(--accent-soft);
+  border-radius: 6px 6px var(--radius-lg) var(--radius-lg);
+}
+
+/* The matching notch, seen while the stones are apart. */
+.stones[data-state='open'] .stoneBottom::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 70px;
+  height: 17px;
+  margin-left: -35px;
+  background: var(--mist);
+  border-radius: 0 0 12px 12px;
+}
+
+.stones[data-state='open'] .stoneBottom {
+  padding-top: 28px;
+}
+
+.stones[data-state='correct'] .stoneBottom,
+.stones[data-state='missed'] .stoneBottom {
+  padding: 28px 16px 18px;
+  color: #fff;
+}
+
+.stones[data-state='correct'] .stoneBottom {
+  background: var(--leaf);
+}
+
+.stones[data-state='missed'] .stoneBottom {
+  background: var(--accent-press);
+}
+
+/* ── Metaphor: a card that turns over ───────────────────────────── */
+
+.card {
+  perspective: 1200px;
+}
+
+.faces {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card[data-flipped='true'] .faces {
+  transform: rotateY(180deg);
+}
+
+.front,
+.back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-align: center;
+}
+
+.front {
+  background: var(--accent);
+  color: #fff;
+}
+
+.front img {
+  width: auto;
+  height: clamp(150px, 28dvh, 260px);
+  margin: 12px auto 0;
+  border-radius: var(--radius-md);
+}
+
+.front p {
+  padding: 14px 16px 16px;
+  font-family: var(--font-display-stack);
+  font-size: clamp(1.375rem, 6.5vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+  transform: rotateY(180deg);
+}
+
+.backSaying {
+  font-size: var(--text-md);
+  color: var(--accent-press);
+}
+
+.backMeaning {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+}

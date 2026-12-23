@@ -1,17 +1,15 @@
 {
   "name": "Mutaurosiri Quest",
   "short_name": "Mutaurosiri",
-  "description": "Learn Shona proverbs, metaphors, and ideophones with illustrated clues and heritage-based learning.",
+  "description": "Learn Shona proverbs, metaphors and ideophones with picture clues.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1b3a",
-  "theme_color": "#0b1b3a",
+  "orientation": "any",
+  "background_color": "#f1f5f5",
+  "theme_color": "#f1f5f5",
   "icons": [
-    {
-      "src": "/mutauro_siri_logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

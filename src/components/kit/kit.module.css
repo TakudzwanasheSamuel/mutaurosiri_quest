@@ -1,0 +1,199 @@
+.txt {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 0.1em;
+}
+
+.inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: inherit;
+  column-gap: 0.4em;
+}
+
+.secondary {
+  font-family: var(--font-read-stack);
+  font-size: max(0.75em, 16px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* ── Buttons ───────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 22px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--accent-press);
+  font-family: var(--font-display-stack);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.15;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--accent-press);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button[data-variant='secondary'] {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 var(--line);
+  font-size: var(--text-md);
+}
+
+.button[data-block] {
+  width: 100%;
+}
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.iconButton:active {
+  background: var(--mist-deep);
+}
+
+/* ── Stars, lives, progress ───────────────────────────── */
+
+.stars {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star {
+  color: var(--mist-deep);
+}
+
+.star[data-on='true'] {
+  color: var(--gold);
+  animation: pop-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.star:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.star:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.lives {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.lives > span {
+  color: var(--line);
+}
+
+.lives > [data-on='true'] {
+  color: var(--heart);
+}
+
+.progress {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--mist-deep);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+/* ── Sheet ───────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 50, 61, 0.55);
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--mist);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .panel {
+    border-radius: var(--radius-xl);
+  }
+}
+
+/* ── Top bar ───────────────────────────── */
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 10px;
+  background: var(--mist);
+}
+
+.topTitle {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--text-lg);
+}

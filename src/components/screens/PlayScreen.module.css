@@ -1,0 +1,164 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 8px;
+  background: var(--mist);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display-stack);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.stat[data-kind='score'] {
+  margin-left: auto;
+  font-size: var(--text-lg);
+}
+
+.stat[data-kind='score'] svg {
+  color: var(--gold);
+}
+
+.stat[data-kind='streak'] svg {
+  color: #d9621f;
+}
+
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 14px;
+}
+
+.empty {
+  padding: 48px var(--gutter);
+  text-align: center;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tools button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px;
+}
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 2px solid var(--gold);
+}
+
+.hint svg {
+  flex-shrink: 0;
+  color: var(--miss);
+}
+
+/* ── After an answer ───────────────────────────── */
+
+.feedback {
+  display: grid;
+  gap: 10px;
+  outline: none;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  background: var(--miss-soft);
+  color: var(--miss);
+}
+
+.verdict svg {
+  flex-shrink: 0;
+}
+
+.verdict > span {
+  align-items: flex-start;
+}
+
+.feedback[data-correct='true'] .verdict {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
+.answer {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.english {
+  font-weight: 700;
+}
+
+.wrote {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.confirm {
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+
+.confirm h2 {
+  font-size: var(--text-xl);
+}
