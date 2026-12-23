@@ -7,7 +7,8 @@ beforeEach(() => {
   // jsdom has no media playback, speech or scrolling.
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
-  vi.stubGlobal('scrollTo', vi.fn());
+  // Current Chrome returns a promise from scrollTo, so an effect must never return its result.
+  vi.stubGlobal('scrollTo', vi.fn(() => Promise.resolve()));
 });
 
 afterEach(() => cleanup());

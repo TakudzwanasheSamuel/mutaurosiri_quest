@@ -99,6 +99,13 @@ describe('playing', () => {
     expect(screen.getByText('1 of 5')).toBeInTheDocument();
   });
 
+  it('goes home from the results', async () => {
+    await play(/^Proverbs/);
+    for (let i = 0; i < 5; i++) await press('Skip');
+    await press('Home');
+    expect(screen.getByRole('button', { name: /^Metaphors/ })).toBeInTheDocument();
+  });
+
   it('shows the last answer before saying the lives are gone, then starts afresh', async () => {
     await play(/^Proverbs/);
     for (let i = 0; i < 3; i++) {
