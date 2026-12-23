@@ -1,8 +1,4 @@
-/** @type {import('postcss-load-config').Config} */
-const config = {
-  plugins: {
-    tailwindcss: {},
-  },
-};
+/** No PostCSS plugins: styles are plain CSS and CSS modules. */
+const config = { plugins: {} };
 
 export default config;

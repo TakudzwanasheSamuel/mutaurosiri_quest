@@ -6,90 +6,69 @@ The canonical app lives in this repo (Next.js). A static **HTML/CSS/JS prototype
 
 ## Features
 
-- **Three genres** — Proverbs, metaphors, ideophones; shuffle pools per category
-- **Clue images** — SVG assets in `public/mutaurosiri/`; optional teacher-defined image paths
-- **Answer checking** — Normalised text + optional accepted alternatives (as in the prototype)
-- **Hints, lives, streak, score, ranks** — Same game loop flavour as the reference webapp
-- **Speech** — Speak prompt / answer; prefers Shona/Zimbabwe voices when the OS exposes them
-- **Teacher / admin** — Route [`/teacher`](src/app/teacher/page.tsx): PIN lock, add items, export JSON, change PIN (default **1234**)
-- **Persistence** — `localStorage` keys: `mutaurosiri_state_v1`, `mutaurosiri_custom_data_v1`, `mutaurosiri_teacher_pin_v1`
-- **Audio** — Background loop while playing; SFX for UI, correct, and wrong answers
-- **Branding** — Logo [`public/mutauro_siri_logo.png`](public/mutauro_siri_logo.png); favicon via [`src/app/icon.png`](src/app/icon.png) / [`apple-icon.png`](src/app/apple-icon.png)
-- **UI** — Tailwind, glass-style panels, Lucide icons, Framer Motion on landing
+- **Three genres, each played its own way**
+  - *Tsumo* (proverbs): two stones, one with the first half. Your answer joins them.
+  - *Madimikira* (metaphors): a card with the picture the words paint. Answer, and it turns over to the real meaning.
+  - *Nyaudzosingwi* (ideophones): the word acts itself out. *Ndo-o* goes dark, *ngwe-e* shines, *ngondongondo* falls apart.
+- **English, ChiShona or both**, chosen on the first visit
+- **Learn them all**: every saying with its picture and meaning, with search and filters
+- **Rounds** with three lives, hints, streaks, stars, ranks and a results screen
+- **Speech** through the Web Speech API; prefers Shona/Zimbabwe voices when the device has them
+- **Teacher panel** at `/teacher`
+- **Progress** saved in the browser; a refresh carries on mid-round
 
-## Tech stack
+## Design system
 
-| Layer | Technology |
-|--------|------------|
-| Framework | Next.js 15 (App Router, Turbopack dev) |
-| UI | React 19, Tailwind CSS, Framer Motion |
-| Icons | Lucide React |
-| State | `MutaurosiriProvider`, `AudioProvider` |
-| Audio | HTML5 `Audio` + Web Audio for SFX |
-| Components | Radix UI / shadcn-style primitives |
-| Language | TypeScript 5 |
+Colours come from the logo. Each genre owns one colour: set `data-genre` on an element and its buttons, progress bar and labels follow.
 
-## Prerequisites
+| Role | Colour |
+| --- | --- |
+| Page | `#f1f5f5` mist |
+| Ink and neutral actions | `#17323d` navy |
+| Tsumo | `#a8451f` terracotta |
+| Madimikira | `#855707` brass |
+| Nyaudzosingwi | `#1a667b` river blue |
 
-- **Node.js** 18+
-- **npm** (or pnpm/yarn)
+Fredoka is used for headings and buttons, Andika (made for beginning readers) for everything else. Both ship with the app. No text is smaller than 16px. Tokens live at the top of `src/app/globals.css`, and each component has its own CSS module.
+
+The 15 clue pictures in `public/mutaurosiri/` share one set of rules: a 240 x 180 canvas, a 4px navy outline, flat fills and a background tinted by genre.
+
+## Language check needed
+
+The ChiShona interface text in `src/lib/i18n.ts` is a draft. A fluent speaker must check it before the app is used in schools.
 
 ## Scripts
 
+Needs Node.js 22 or newer.
+
 | Command | Description |
-|---------|-------------|
+| --- | --- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Dev server at [http://localhost:9002](http://localhost:9002) |
-| `npm run build` | Production build |
-| `npm start` | Run production server (after `build`) |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run dev` | Dev server at http://localhost:9002 |
+| `npm run build` then `npm start` | Production build |
+| `npm test` | Run the tests |
+| `npm run typecheck` | TypeScript check (also enforced by the build) |
 
 ## Project structure
 
 ```
 src/
-├── app/
-│   ├── layout.tsx          # Root layout, providers, fonts
-│   ├── page.tsx            # Landing + play (learner UI)
-│   ├── globals.css         # Game / glass styles
-│   ├── teacher/page.tsx    # Teacher admin panel
-│   ├── icon.png            # Favicon (copy of logo; picked up by Next.js)
-│   └── apple-icon.png      # Apple touch icon
-├── context/
-│   ├── MutaurosiriContext.tsx   # Categories, pool, scoring, speech, teacher hooks
-│   └── AudioContext.tsx         # Loop + SFX, mute (localStorage)
+├── app/                Layout, tokens (globals.css), teacher panel
 ├── components/
-│   ├── mutaurosiri/        # IconRound, CategoryIcon
-│   └── layout/
-│       └── Header.tsx
-├── data/
-│   └── mutaurosiri.ts      # Bundled items + category labels
-├── lib/
-│   ├── mutaurosiri-utils.ts     # normalise, merge, image URLs, storage helpers
-│   └── mutaurosiri-item-icons.ts # Lucide map per item id for clue headers
-└── ai/
-    └── dev.ts              # Placeholder (no Genkit flows in this app)
-
-public/
-├── mutauro_siri_logo.png   # Marketing / manifest / explicit asset URL
-├── mutaurosiri/            # Clue SVGs
-├── sounds/                 # game-sound-loop.mp3, option-select.wav, success, wrong
-└── manifest.json           # PWA manifest
-
-mutaurosiri_webapp/         # Original static prototype (reference only)
+│   ├── App.tsx         Screen switching and back-button handling
+│   ├── kit/            Bilingual text, buttons, icons, stars, lives, sheets
+│   ├── screens/        Language, Home, Setup, Play, Results, Learn
+│   ├── play/           Prompt (one per genre) and AnswerForm
+│   └── content/        Pictures, the ideophone stage, the saying sheet
+├── context/            Language, game state, audio
+├── data/               Built-in sayings
+└── lib/                Interface text, rounds, storage, answer checking
+tests/                  Vitest and Testing Library
+docs/brand/             Full-size logo (not served to visitors)
+mutaurosiri_webapp/     Original static prototype (reference only)
 ```
 
-## Audio
-
-| Event | File |
-|--------|------|
-| Play session active | `public/sounds/game-sound-loop.mp3` (loop) |
-| Buttons / genre / header actions | `public/sounds/option-select.wav` |
-| Correct answer | `public/sounds/success-bell.wav` |
-| Wrong answer | `public/sounds/wrong-answer-fail-notification.wav` |
-
-Mute preference is stored separately (`nhaka_audio_muted` in `AudioContext`).
+Built with Next.js 15, React 19 and TypeScript.
 
 ## Teacher content
 
@@ -97,10 +76,9 @@ Mute preference is stored separately (`nhaka_audio_muted` in `AudioContext`).
 - New items need prompt, answer, clue, English, explanation, difficulty, and image path (e.g. `/mutaurosiri/your.svg`).
 - **Export** downloads `mutaurosiri_teacher_content.json` (custom items only).
 
-## PWA / icons
+## Icons
 
-- [`public/manifest.json`](public/manifest.json) references the logo.
-- For the **browser tab**, Next.js uses `src/app/icon.png`. Keep it in sync with the logo if you change branding (replace the file or recopy from `public/mutauro_siri_logo.png`). Very large PNGs work but smaller files (e.g. 512×512) load faster.
+The app icons in `public/` and `src/app/` and the emblem in `public/brand/` are cut from `docs/brand/mutauro_siri_logo.png`.
 
 ## Remote repository
 

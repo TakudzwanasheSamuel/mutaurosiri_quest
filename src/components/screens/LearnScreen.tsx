@@ -1,0 +1,76 @@
+"use client";
+
+import { useMemo, useState } from 'react';
+import { useApp } from '@/context/AppContext';
+import { useMutaurosiri } from '@/context/MutaurosiriContext';
+import type { MutaurosiriCategory, MutaurosiriItem } from '@/data/mutaurosiri';
+import { Icon, TopBar, Txt } from '@/components/kit';
+import { ItemPicture } from '@/components/content/ItemPicture';
+import { SayingSheet } from '@/components/content/SayingSheet';
+import { firstHalf } from '@/lib/performance';
+import s from './LearnScreen.module.css';
+
+type Filter = 'all' | MutaurosiriCategory;
+export interface Saying {
+  genre: MutaurosiriCategory;
+  item: MutaurosiriItem;
+}
+
+const FILTERS: Filter[] = ['all', 'proverbs', 'metaphors', 'ideophones'];
+
+function matches({ item }: Saying, query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return [firstHalf(item.prompt), item.answer, item.english, item.explanation, ...(item.keywords ?? [])].join(' ').toLowerCase().includes(needle);
+}
+
+export function LearnScreen({ onBack }: { onBack: () => void }) {
+  const { say } = useApp();
+  const { merged } = useMutaurosiri();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<Saying | null>(null);
+
+  const all = useMemo<Saying[]>(
+    () => (['proverbs', 'metaphors', 'ideophones'] as const).flatMap(genre => merged[genre].map(item => ({ genre, item }))),
+    [merged],
+  );
+  const shown = all.filter(x => (filter === 'all' || x.genre === filter) && matches(x, query));
+
+  return (
+    <div className={s.screen}>
+      <TopBar title={<Txt k="learnTitle" inline />} onBack={onBack} />
+      <main className={s.main}>
+        <label className={s.search}>
+          <Icon name="search" size={24} />
+          <span className="sr-only">{say('search')}</span>
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={say('search')} autoComplete="off" spellCheck={false} />
+        </label>
+        <div className={s.filters} role="group" aria-label={say('learnTitle')}>
+          {FILTERS.map(f => (
+            <button key={f} type="button" className={s.filter} data-genre={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {f === 'all' ? <Txt k="filterAll" inline /> : <Txt k={`genre.${f}`} inline />}
+            </button>
+          ))}
+        </div>
+        {shown.length === 0 ? (
+          <p className={s.empty}>
+            <Txt k="noResults" />
+          </p>
+        ) : (
+          <ul className={s.grid}>
+            {shown.map(x => (
+              <li key={`${x.genre}-${x.item.id}`} data-genre={x.genre}>
+                <button type="button" className={s.tile} onClick={() => setOpen(x)}>
+                  <ItemPicture item={x.item} />
+                  <span lang="sn">{firstHalf(x.item.prompt)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+      <SayingSheet saying={open} onClose={() => setOpen(null)} />
+    </div>
+  );
+}

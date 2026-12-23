@@ -1,0 +1,71 @@
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 4px var(--gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* A strip of the pictures the learner is about to meet. */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.pictures img {
+  grid-column: span 2;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.pictures img:nth-child(-n + 2) {
+  grid-column: span 3;
+  border-radius: var(--radius-md);
+}
+
+.about {
+  font-size: var(--text-md);
+}
+
+.rules h2 {
+  font-size: var(--text-lg);
+  margin-bottom: 10px;
+}
+
+.rules ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: var(--text-sm);
+}
+
+.rules svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(var(--gutter) * -1) 0;
+  padding: 12px var(--gutter) calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--mist);
+}

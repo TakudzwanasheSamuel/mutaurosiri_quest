@@ -1,0 +1,47 @@
+.saying {
+  display: grid;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display-stack);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.picture {
+  width: auto;
+  height: clamp(150px, 26dvh, 240px);
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.stage {
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.tip {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.details {
+  display: grid;
+  gap: 12px;
+}
+
+.details dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+}
