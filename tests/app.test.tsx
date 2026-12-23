@@ -144,6 +144,9 @@ describe('learning', () => {
     expect(within(dialog).getByText('kusviba')).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await press('Ndo-o');
+    await user.click(screen.getByTestId('backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.type(screen.getByRole('searchbox'), 'qqq');
     expect(screen.getByText('Nothing matches that search.')).toBeInTheDocument();
   });

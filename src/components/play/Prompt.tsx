@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Each genre asks its question in the way the genre itself works. */
-export function Prompt({ genre, item, state, answerSlot }: Props) {
+export function Prompt({ genre, item, state, answerSlot }: Readonly<Props>) {
   if (genre === 'proverbs') return <Proverb item={item} state={state} answerSlot={answerSlot} />;
   if (genre === 'metaphors') return <Metaphor item={item} state={state} answerSlot={answerSlot} />;
   return (
@@ -33,7 +33,7 @@ export function Prompt({ genre, item, state, answerSlot }: Props) {
 type PartProps = Omit<Props, 'genre'>;
 
 /** Two stones: the half we give, and the half the learner lays. */
-function Proverb({ item, state, answerSlot }: PartProps) {
+function Proverb({ item, state, answerSlot }: Readonly<PartProps>) {
   return (
     <div className={s.stack}>
       <ItemPicture item={item} className={s.picture} />
@@ -48,7 +48,7 @@ function Proverb({ item, state, answerSlot }: PartProps) {
 }
 
 /** A card: the picture the words paint on the front, the meaning on the back. */
-function Metaphor({ item, state, answerSlot }: PartProps) {
+function Metaphor({ item, state, answerSlot }: Readonly<PartProps>) {
   const flipped = state !== 'open';
   return (
     <div className={s.stack}>

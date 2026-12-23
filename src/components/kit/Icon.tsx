@@ -24,7 +24,7 @@ const FILLED = {
 export type IconName = keyof typeof PATHS | keyof typeof FILLED;
 
 /** One icon set for the whole app: rounded strokes to match Fredoka. */
-export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 24 }: Readonly<{ name: IconName; size?: number }>) {
   const filled = name in FILLED;
   const d = filled ? FILLED[name as keyof typeof FILLED] : PATHS[name as keyof typeof PATHS];
   return (

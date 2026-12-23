@@ -11,7 +11,7 @@ import s from './ResultsScreen.module.css';
 
 const OUTCOME_ICON: Record<RoundOutcome, IconName> = { correct: 'check', missed: 'close', skipped: 'skip' };
 
-export function ResultsScreen({ onHome }: { onHome: () => void }) {
+export function ResultsScreen({ onHome }: Readonly<{ onHome: () => void }>) {
   const { say } = useApp();
   const { category, pool, round, lives, score, rank, startPlay, resetGame } = useMutaurosiri();
   // The last question may have been scrolled; results always open at the top.

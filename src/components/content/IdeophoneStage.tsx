@@ -9,7 +9,7 @@ import s from './IdeophoneStage.module.css';
  * The word acting out its own meaning: ndo-o goes dark, ngwe-e shines,
  * ngondongondo falls to pieces. Give it a new `key` to play it again.
  */
-export function IdeophoneStage({ item, playing }: { item: MutaurosiriItem; playing: boolean }) {
+export function IdeophoneStage({ item, playing }: Readonly<{ item: MutaurosiriItem; playing: boolean }>) {
   const act = performanceFor(item);
   return (
     <div className={s.stage} data-act={act} data-playing={playing} data-testid="ideophone-stage">

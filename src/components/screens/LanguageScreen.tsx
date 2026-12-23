@@ -11,7 +11,7 @@ const OPTIONS: { id: Lang; title: string; sample: string }[] = [
   { id: 'both', title: 'ChiShona + English', sample: 'Tanga / Start' },
 ];
 
-export function LanguageScreen({ firstRun, onDone }: { firstRun?: boolean; onDone: () => void }) {
+export function LanguageScreen({ firstRun, onDone }: Readonly<{ firstRun?: boolean; onDone: () => void }>) {
   const { lang, setLang, say } = useApp();
   return (
     <main className={s.screen}>

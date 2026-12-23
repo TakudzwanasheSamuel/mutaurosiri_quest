@@ -22,7 +22,7 @@ interface Props {
   onLanguage: () => void;
 }
 
-export function HomeScreen({ onGenre, onLearn, onLanguage }: Props) {
+export function HomeScreen({ onGenre, onLearn, onLanguage }: Readonly<Props>) {
   const { lang, say } = useApp();
   const { score, rank } = useMutaurosiri();
   const { playClick } = useAudioManager();

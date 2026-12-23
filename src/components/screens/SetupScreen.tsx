@@ -13,7 +13,7 @@ const RULES: { icon: IconName; text: StringKey }[] = [
   { icon: 'flame', text: 'ruleStreak' },
 ];
 
-export function SetupScreen({ genre, onBack, onStart }: { genre: MutaurosiriCategory; onBack: () => void; onStart: () => void }) {
+export function SetupScreen({ genre, onBack, onStart }: Readonly<{ genre: MutaurosiriCategory; onBack: () => void; onStart: () => void }>) {
   const { merged } = useMutaurosiri();
   const items = merged[genre];
   return (

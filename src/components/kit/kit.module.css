@@ -136,10 +136,16 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
   background: rgba(23, 50, 61, 0.55);
 }
 
 .panel {
+  position: relative;
   width: 100%;
   max-width: 560px;
   max-height: calc(100dvh - 24px);

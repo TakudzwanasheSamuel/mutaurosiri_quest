@@ -24,7 +24,7 @@ function matches({ item }: Saying, query: string) {
   return [firstHalf(item.prompt), item.answer, item.english, item.explanation, ...(item.keywords ?? [])].join(' ').toLowerCase().includes(needle);
 }
 
-export function LearnScreen({ onBack }: { onBack: () => void }) {
+export function LearnScreen({ onBack }: Readonly<{ onBack: () => void }>) {
   const { say } = useApp();
   const { merged } = useMutaurosiri();
   const [filter, setFilter] = useState<Filter>('all');

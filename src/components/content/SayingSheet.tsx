@@ -23,7 +23,7 @@ function details(genre: MutaurosiriCategory, item: MutaurosiriItem): [StringKey,
 }
 
 /** Everything about one saying. Ideophones act themselves out, and again on every tap. */
-export function SayingSheet({ saying, onClose }: Props) {
+export function SayingSheet({ saying, onClose }: Readonly<Props>) {
   const { say } = useApp();
   const { speak } = useMutaurosiri();
   const [plays, setPlays] = useState(0);

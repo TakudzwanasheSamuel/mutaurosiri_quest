@@ -10,7 +10,7 @@ import { Prompt } from '@/components/play/Prompt';
 import { firstHalf } from '@/lib/performance';
 import s from './PlayScreen.module.css';
 
-export function PlayScreen({ onLeave }: { onLeave: () => void }) {
+export function PlayScreen({ onLeave }: Readonly<{ onLeave: () => void }>) {
   const { say } = useApp();
   const game = useMutaurosiri();
   const { category, index, pool, lives, score, streak, showHint, currentItem, feedback } = game;

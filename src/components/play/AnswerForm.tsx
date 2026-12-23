@@ -10,7 +10,7 @@ import s from './AnswerForm.module.css';
  * Where the learner answers. Typing for now; the play screen only needs
  * `onAnswer`, so another way of answering can take this component's place.
  */
-export function AnswerForm({ genre, onAnswer }: { genre: MutaurosiriCategory; onAnswer: (answer: string) => void }) {
+export function AnswerForm({ genre, onAnswer }: Readonly<{ genre: MutaurosiriCategory; onAnswer: (answer: string) => void }>) {
   const { say } = useApp();
   const [answer, setAnswer] = useState('');
   return (

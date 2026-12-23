@@ -20,7 +20,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 const isLang = (v: unknown): v is Lang => v === 'en' || v === 'sn' || v === 'both';
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [lang, setLangState] = useState<Lang | null>(null);
   const [ready, setReady] = useState(false);
 

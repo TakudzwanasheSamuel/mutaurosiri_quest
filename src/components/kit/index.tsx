@@ -15,7 +15,7 @@ const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).j
 /* ── Bilingual text ───────────────────────────── */
 
 /** Text in the chosen language. In bilingual mode ChiShona leads and English follows, smaller. */
-export function Txt({ k, vars, inline }: { k: StringKey; vars?: Vars; inline?: boolean }) {
+export function Txt({ k, vars, inline }: Readonly<{ k: StringKey; vars?: Vars; inline?: boolean }>) {
   const { t } = useApp();
   const { primary, secondary } = t(k, vars);
   if (!secondary) return <span>{primary}</span>;
@@ -37,7 +37,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
 }
 
-export function Button({ variant = 'primary', block, icon, children, className, onClick, ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', block, icon, children, className, onClick, ...rest }: Readonly<ButtonProps>) {
   const { playClick } = useAudioManager();
   return (
     <button
@@ -62,7 +62,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   label: string;
 }
 
-export function IconButton({ icon, label, className, ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, className, ...rest }: Readonly<IconButtonProps>) {
   return (
     <button type="button" aria-label={label} title={label} className={cx(s.iconButton, className)} {...rest}>
       <Icon name={icon} size={26} />
@@ -78,7 +78,7 @@ export function SoundButton() {
 
 /* ── Stars, lives, progress ───────────────────────────── */
 
-export function Stars({ count, size = 56, label }: { count: number; size?: number; label: string }) {
+export function Stars({ count, size = 56, label }: Readonly<{ count: number; size?: number; label: string }>) {
   return (
     <span className={s.stars} role="img" aria-label={label}>
       {[1, 2, 3].map(i => (
@@ -90,7 +90,7 @@ export function Stars({ count, size = 56, label }: { count: number; size?: numbe
   );
 }
 
-export function Lives({ count }: { count: number }) {
+export function Lives({ count }: Readonly<{ count: number }>) {
   const { say } = useApp();
   return (
     <span className={s.lives} role="img" aria-label={say('livesLeft', { n: count })}>
@@ -103,7 +103,7 @@ export function Lives({ count }: { count: number }) {
   );
 }
 
-export function ProgressBar({ value, max }: { value: number; max: number }) {
+export function ProgressBar({ value, max }: Readonly<{ value: number; max: number }>) {
   return (
     <div className={s.progress} aria-hidden="true">
       <div className={s.progressFill} style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
@@ -121,7 +121,7 @@ interface SheetProps {
 }
 
 /** Bottom sheet on phones, centred dialog on wider screens. Traps focus; Escape closes it. */
-export function Sheet({ open, onClose, labelledBy, children }: SheetProps) {
+export function Sheet({ open, onClose, labelledBy, children }: Readonly<SheetProps>) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -159,8 +159,10 @@ export function Sheet({ open, onClose, labelledBy, children }: SheetProps) {
 
   if (!open) return null;
   return (
-    <div className={s.overlay} onClick={onClose}>
-      <div ref={panel} className={s.panel} role="dialog" aria-modal="true" aria-labelledby={labelledBy} onClick={e => e.stopPropagation()}>
+    <div className={s.overlay}>
+      {/* Tapping outside closes the sheet. Keyboard users have Escape and the sheet's own buttons. */}
+      <button type="button" className={s.backdrop} tabIndex={-1} aria-hidden="true" data-testid="backdrop" onClick={onClose} />
+      <div ref={panel} className={s.panel} role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
         {children}
       </div>
     </div>
@@ -169,7 +171,7 @@ export function Sheet({ open, onClose, labelledBy, children }: SheetProps) {
 
 /* ── Screen top bar ───────────────────────────── */
 
-export function TopBar({ title, onBack }: { title?: React.ReactNode; onBack: () => void }) {
+export function TopBar({ title, onBack }: Readonly<{ title?: React.ReactNode; onBack: () => void }>) {
   const { say } = useApp();
   return (
     <header className={s.topBar}>
