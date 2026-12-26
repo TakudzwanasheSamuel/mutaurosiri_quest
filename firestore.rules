@@ -1,13 +1,12 @@
 rules_version = '2';
 
 // Rules for the shared Firebase project "wezalapa", used by two apps:
-//   Nhaka Mutupo      root collections (the first section, copied from its own repository)
+//   Nhaka Mutupo      root collections (the first section, exactly as it was live on 23 Oct 2026)
 //   Mutaurosiri Quest everything under apps/mutaurosiri (the second section)
 // Publishing replaces the rules for BOTH apps. Always publish this whole file.
 
 // Nhaka Mutupo security rules.
-// Children read verified content, plus entries waiting for review while an admin has
-// "show entries waiting for review" switched on. Everything else needs an approved account.
+// Children can read verified content only. Everything else needs an approved account.
 // Paste into Firebase console > Firestore Database > Rules, or deploy with:
 //   npx firebase-tools deploy --only firestore:rules
 
@@ -25,13 +24,6 @@ service cloud.firestore {
     function isAdmin() { return role() == 'admin'; }
     function isReviewer() { return role() == 'reviewer' || role() == 'admin'; }
     function validStatus(s) { return s in ['pending', 'verified', 'unresolved']; }
-    function showPending() {
-      return exists(/databases/$(database)/documents/settings/public)
-        && get(/databases/$(database)/documents/settings/public).data.showPending == true;
-    }
-    function publiclyVisible(status) {
-      return status == 'verified' || (status == 'pending' && showPending());
-    }
 
     // People. New accounts start as "pending" until an admin approves them.
     match /users/{uid} {
@@ -48,7 +40,7 @@ service cloud.firestore {
 
     // Totem entries. The game reads verified ones; reviewers read and edit everything.
     match /totems/{id} {
-      allow read: if publiclyVisible(resource.data.status) || isReviewer();
+      allow read: if resource.data.status == 'verified' || isReviewer();
       allow create, update: if isReviewer() && validStatus(request.resource.data.status)
         && request.resource.data.id == id;
       allow delete: if isAdmin();
@@ -63,16 +55,10 @@ service cloud.firestore {
 
     // Pictures (animals and symbols), with the same rules as entries.
     match /pictures/{id} {
-      allow read: if publiclyVisible(resource.data.status) || isReviewer();
+      allow read: if resource.data.status == 'verified' || isReviewer();
       allow create, update: if isReviewer() && validStatus(request.resource.data.status)
         && request.resource.data.id == id;
       allow delete: if isAdmin();
-    }
-
-    // Site-wide settings, read by the game. Only admins change them.
-    match /settings/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
     }
 
     // Sources are public so the game can credit them.
