@@ -11,6 +11,9 @@ export interface MutaurosiriItem {
   image: string;
   keywords?: string[];
   accept?: string[];
+  sources?: string;
+  /** False while a built-in saying has not been approved by reviewers. */
+  checked?: boolean;
 }
 
 export type MutaurosiriDataset = Record<MutaurosiriCategory, MutaurosiriItem[]>;

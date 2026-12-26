@@ -275,7 +275,7 @@ export function summary(items: MutaurosiriItem[], progress: Progress) {
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Trusts nothing: keeps the good parts of a saved game and drops the rest. */
-export function restore(saved: unknown, knownIds: ReadonlySet<number>): GameState {
+export function restore(saved: unknown, byId: ReadonlyMap<number, MutaurosiriItem>): GameState {
   if (!isObject(saved)) return EMPTY_GAME;
   const progress: Progress = {};
   if (isObject(saved.progress)) {
@@ -284,19 +284,23 @@ export function restore(saved: unknown, knownIds: ReadonlySet<number>): GameStat
       progress[id] = { stars: Math.min(MAX_STARS, Math.max(0, Math.floor(p.stars))), due: p.due === true };
     }
   }
-  return { progress, round: isRound(saved.round, knownIds) ? saved.round : null };
+  return { progress, round: isRound(saved.round, byId) ? saved.round : null };
 }
 
-function isRound(v: unknown, knownIds: ReadonlySet<number>): v is Round {
+function isRound(v: unknown, byId: ReadonlyMap<number, MutaurosiriItem>): v is Round {
   if (!isObject(v) || !Array.isArray(v.steps) || !Array.isArray(v.wrong) || !Array.isArray(v.results)) return false;
   if (typeof v.at !== 'number' || v.at < 0 || (!v.done && v.at >= v.steps.length)) return false;
   // A saying that has since been removed would leave a hole in the round.
-  const known = (id: unknown) => typeof id === 'number' && knownIds.has(id);
+  const known = (id: unknown) => typeof id === 'number' && byId.has(id);
   return v.steps.every((s: unknown) => {
     if (!isObject(s)) return false;
     if (s.type === 'meet') return known(s.itemId);
     const q = s.question;
     if (!isObject(q) || !known(q.itemId)) return false;
+    // Tiles from before an edit might no longer spell the answer.
+    const item = byId.get(q.itemId as number)!;
+    const { tiles } = q;
+    if (Array.isArray(tiles) && !words(item.answer).every(w => tiles.includes(w))) return false;
     return !Array.isArray(q.options) || q.options.every(o => o === LITERAL || known(Number(o)));
   });
 }

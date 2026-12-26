@@ -3,6 +3,7 @@
 import type { MutaurosiriCategory, MutaurosiriItem } from '@/data/mutaurosiri';
 import { Button, Txt } from '@/components/kit';
 import { IdeophoneStage } from '@/components/content/IdeophoneStage';
+import { UncheckedNote } from '@/components/content/UncheckedNote';
 import { ItemPicture } from '@/components/content/ItemPicture';
 import { fullSaying, sayingDetails } from '@/lib/saying';
 import { speak } from '@/lib/speech';
@@ -33,6 +34,7 @@ export function MeetCard({ genre, item, onNext }: Readonly<{ genre: MutaurosiriC
             </div>
           ))}
       </dl>
+      <UncheckedNote item={item} />
       <div className={s.actions}>
         <Button block onClick={onNext}>
           <Txt k="gotIt" inline />

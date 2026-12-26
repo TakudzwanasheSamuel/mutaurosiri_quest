@@ -1,6 +1,5 @@
 "use client";
 
-import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { useAudioManager } from '@/context/AudioContext';
 import { useContent } from '@/context/ContentContext';
@@ -89,9 +88,6 @@ export function HomeScreen({ onGenre, onLearn, onLanguage }: Readonly<Props>) {
               </span>
             </span>
           </button>
-          <Link href="/teacher" className={s.teachers}>
-            <Txt k="teachers" inline />
-          </Link>
         </nav>
       </main>
     </div>

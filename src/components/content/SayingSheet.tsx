@@ -8,6 +8,7 @@ import { fullSaying, sayingDetails } from '@/lib/saying';
 import { speak } from '@/lib/speech';
 import { IdeophoneStage } from './IdeophoneStage';
 import { ItemPicture } from './ItemPicture';
+import { UncheckedNote } from './UncheckedNote';
 import s from './SayingSheet.module.css';
 
 interface Props {
@@ -64,6 +65,7 @@ export function SayingSheet({ saying, onClose }: Readonly<Props>) {
             </div>
           ))}
         </dl>
+        <UncheckedNote item={item} />
         <Button block icon="soundOn" onClick={() => speak(full)}>
           <Txt k="listen" inline />
         </Button>

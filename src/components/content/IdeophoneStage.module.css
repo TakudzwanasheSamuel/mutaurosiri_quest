@@ -166,7 +166,7 @@
   }
 }
 
-/* words teachers add */
+/* words reviewers add */
 .stage[data-act='pulse'][data-playing='true'] .word {
   animation: pulse 0.6s ease 2;
 }
