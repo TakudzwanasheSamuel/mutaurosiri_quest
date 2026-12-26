@@ -27,7 +27,9 @@ export function SayingSheet({ saying, onClose }: Readonly<Props>) {
   const { say } = useApp();
   const { speak } = useMutaurosiri();
   const [plays, setPlays] = useState(0);
-  useEffect(() => setPlays(0), [saying]);
+  useEffect(() => {
+    setPlays(0);
+  }, [saying]);
 
   if (!saying) return null;
   const { genre, item } = saying;

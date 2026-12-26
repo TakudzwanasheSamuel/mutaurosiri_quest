@@ -15,7 +15,10 @@ export function ResultsScreen({ onHome }: Readonly<{ onHome: () => void }>) {
   const { say } = useApp();
   const { category, pool, round, lives, score, rank, startPlay, resetGame } = useMutaurosiri();
   // The last question may have been scrolled; results always open at the top.
-  useEffect(() => window.scrollTo(0, 0), []);
+  // Braces matter: scrollTo returns a promise in newer browsers, and React would treat it as a cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const outOfLives = lives === 0;
   const stars = starsForRound(round, pool.length);
