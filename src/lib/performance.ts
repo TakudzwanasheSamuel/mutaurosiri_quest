@@ -11,7 +11,7 @@ const BY_WORD: Record<string, Performance> = {
   ngondongondo: 'crumble',
 };
 
-/** Words added by teachers have no special act, so they simply pulse. */
+/** Words added by reviewers have no special act, so they simply pulse. */
 export function performanceFor(item: Pick<MutaurosiriItem, 'prompt'>): Performance {
   return BY_WORD[item.prompt.trim().toLowerCase()] ?? 'pulse';
 }

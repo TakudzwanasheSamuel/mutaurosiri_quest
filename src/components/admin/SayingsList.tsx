@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { MutaurosiriCategory } from '@/data/mutaurosiri';
 import { DRAFT_LABEL, Row, RowState, STATE_LABEL } from '@/lib/admin/rows';
 import { FIELD_LABEL, GENRES, problems } from '@/lib/content';
+import { firstHalf } from '@/lib/performance';
 import type { AdminProps } from './Shell';
 import { friendly } from './friendly';
 import a from './admin.module.css';
@@ -137,7 +138,7 @@ export function SayingsList({ repo, me, rows, queue, showUnchecked, onOpen, onCh
               <button type="button" onClick={() => onOpen(r.id)}>
                 {r.shown.image ? <img src={r.shown.image} alt="" width={80} height={60} /> : <span className={a.noPicture} />}
                 <span className={a.what}>
-                  <strong lang="sn">{r.shown.prompt || 'Untitled'}</strong>
+                  <strong lang="sn">{firstHalf(r.shown.prompt) || 'Untitled'}</strong>
                   <span>{r.shown.answer}</span>
                 </span>
                 <span className={a.badges}>

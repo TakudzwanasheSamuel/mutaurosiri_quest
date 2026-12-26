@@ -6,6 +6,7 @@ import { BUILT_IN, DRAFT_LABEL, Row, STATE_LABEL, blankSaying } from '@/lib/admi
 import { preparePicture } from '@/lib/admin/picture';
 import type { HistoryItem, Note } from '@/lib/admin/types';
 import { FIELD_LABEL, GENRES, Saying, changes, isImagePath, problems } from '@/lib/content';
+import { firstHalf } from '@/lib/performance';
 import type { MutaurosiriCategory } from '@/data/mutaurosiri';
 import { GENRE_NAME } from './SayingsList';
 import type { AdminProps } from './Shell';
@@ -93,7 +94,7 @@ export function Editor({ repo, me, row, onClose }: Readonly<Props>) {
           </p>
         )}
       </div>
-      <h1 lang={row ? 'sn' : undefined}>{row ? row.shown.prompt || 'Untitled' : 'New saying'}</h1>
+      <h1 lang={row ? 'sn' : undefined}>{row ? firstHalf(row.shown.prompt) || 'Untitled' : 'New saying'}</h1>
       {row?.approved && (
         <p className={a.muted}>
           Written by {row.approved.byName}, approved by {row.approved.approvedByName} on {when(row.approved.approvedAt)}
