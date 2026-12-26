@@ -1,44 +1,17 @@
+import { writeJSON } from './storage';
 import type { MutaurosiriCategory, MutaurosiriDataset, MutaurosiriItem } from '@/data/mutaurosiri';
 
 export const MUTAUROSIRI_STORAGE = {
-  state: 'mutaurosiri_state_v1',
+  /** Stars and the round in progress. */
+  game: 'mutaurosiri_game_v2',
+  /** Points and lives from before stars. No longer read. */
+  oldState: 'mutaurosiri_state_v1',
   customData: 'mutaurosiri_custom_data_v1',
   teacherPin: 'mutaurosiri_teacher_pin_v1',
 } as const;
 
 export function cloneDataset(data: MutaurosiriDataset): MutaurosiriDataset {
   return JSON.parse(JSON.stringify(data)) as MutaurosiriDataset;
-}
-
-export function normalize(text: string): string {
-  return (text || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[.,!?;:]/g, '')
-    .replace(/\s+/g, ' ');
-}
-
-export function shuffle<T>(array: T[]): T[] {
-  return [...array].sort(() => Math.random() - 0.5);
-}
-
-export function getRank(score: number): string {
-  if (score >= 120) return 'Nhaka Master';
-  if (score >= 80) return 'Culture Champion';
-  if (score >= 40) return 'Heritage Explorer';
-  return 'Starter';
-}
-
-export function isCorrectAnswer(input: string, item: MutaurosiriItem): boolean {
-  const cleaned = normalize(input);
-  if (cleaned === normalize(item.answer)) return true;
-  if (Array.isArray(item.accept)) {
-    return item.accept.some(
-      (a) =>
-        cleaned.includes(normalize(a)) || normalize(a).includes(cleaned),
-    );
-  }
-  return false;
 }
 
 export function mergeDataset(
@@ -80,7 +53,7 @@ export function saveCustomData(
   data: Partial<Record<MutaurosiriCategory, MutaurosiriItem[]>>,
 ): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(MUTAUROSIRI_STORAGE.customData, JSON.stringify(data));
+  writeJSON(MUTAUROSIRI_STORAGE.customData, data);
 }
 
 export function getTeacherPin(): string {

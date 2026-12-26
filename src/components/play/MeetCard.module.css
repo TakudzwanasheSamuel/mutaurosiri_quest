@@ -1,0 +1,48 @@
+.meet {
+  display: grid;
+  gap: 14px;
+}
+
+.new {
+  text-align: center;
+  font-family: var(--font-display-stack);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.new > span {
+  justify-content: center;
+}
+
+.picture {
+  width: auto;
+  height: clamp(150px, 27dvh, 250px);
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+.title {
+  padding: 16px;
+  text-align: center;
+  font-size: clamp(1.375rem, 6.5vw, 1.875rem);
+  color: #fff;
+  background: var(--accent);
+  border-radius: var(--radius-lg);
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+}
+
+.details dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+}

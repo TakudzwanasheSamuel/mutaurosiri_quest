@@ -1,10 +1,11 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BASE_DATA } from '@/data/mutaurosiri';
 import { STRINGS, StringKey, plain, translate } from '@/lib/i18n';
-import { getRank, isCorrectAnswer, itemImageSrc } from '@/lib/mutaurosiri-utils';
+import { editDistance, isCorrectAnswer, normalize } from '@/lib/answers';
+import { itemImageSrc } from '@/lib/mutaurosiri-utils';
 import { firstHalf, performanceFor } from '@/lib/performance';
-import { starsForRound } from '@/lib/round';
+import { asChoice, fullSaying, sayingDetails, shortMeaning } from '@/lib/saying';
 import { readJSON, writeJSON } from '@/lib/storage';
 
 const items = Object.values(BASE_DATA).flat();
@@ -69,26 +70,83 @@ describe('prompts', () => {
   });
 });
 
-describe('stars and ranks', () => {
-  const round = (correct: number, missed: number) => [
-    ...Array.from({ length: correct }, (_, i) => ({ itemId: i, outcome: 'correct' as const })),
-    ...Array.from({ length: missed }, (_, i) => ({ itemId: 100 + i, outcome: 'missed' as const })),
-  ];
+describe('checking a typed answer', () => {
+  const find = (prompt: string) => items.find(i => i.prompt.startsWith(prompt))!;
 
-  it.each([
-    [0, 5, 0],
-    [1, 5, 1],
-    [3, 5, 2],
-    [4, 5, 3],
-    [5, 5, 3],
-  ])('%i of %i correct earns %i stars', (correct, total, stars) => {
-    expect(starsForRound(round(correct, total - correct), total)).toBe(stars);
+  it.each(['a', 'e', '.', ' ', '?!', 'to', 'the', 'it is'])('never accepts %j', given => {
+    expect(items.filter(i => isCorrectAnswer(given, i))).toEqual([]);
   });
 
-  it('survives an empty round', () => expect(starsForRound([], 0)).toBe(0));
+  it.each([
+    ['Ndo-o', 'not dark at all'],
+    ['Ndo-o', 'dar'],
+    ['Ngwe-e', 'night'],
+    ['Kufuga', 'to live'],
+    ['Kudya', 'cattle'],
+    ['Tsuro', 'uswa'],
+    ['Tsuro', 'urefu uswa'],
+  ])('%s: rejects %j', (prompt, given) => expect(isCorrectAnswer(given, find(prompt))).toBe(false));
 
-  it('keeps the original rank thresholds', () => {
-    expect([0, 40, 80, 120].map(getRank)).toEqual(['Starter', 'Heritage Explorer', 'Culture Champion', 'Nhaka Master']);
+  it.each([
+    ['Tsuro', 'uswa urefu'],
+    ['Tsuro', '  USWA   Urefu. '],
+    ['Tsuro', 'uswa uref'],
+    ['Tsuro', 'Tsuro pfupi haitemi uswa urefu'],
+    ['Mombe', 'ikama wakaringa nzra'],
+    ['Kufuga', 'it means to die'],
+    ['Kudya', 'marry'],
+    ['Kudya', 'pay bride wealth'],
+    ['Ndo-o', 'darknes'],
+    ['Kuita bhande', 'very close friends'],
+  ])('%s: accepts %j', (prompt, given) => expect(isCorrectAnswer(given, find(prompt))).toBe(true));
+
+  it('does not mistake one saying for another', () => {
+    for (const group of Object.values(BASE_DATA))
+      for (const item of group) for (const other of group) if (other !== item) expect(isCorrectAnswer(other.answer, item), `${other.answer} for ${item.prompt}`).toBe(false);
+  });
+
+  it('normalises and measures', () => {
+    expect(normalize(' Pfe-e! ')).toBe('pfee');
+    expect(normalize('café, bar')).toBe('cafe bar');
+    expect(editDistance('uswa', 'uswa')).toBe(0);
+    expect(editDistance('kitten', 'sitting')).toBe(3);
+    expect(editDistance('', 'abc')).toBe(3);
+  });
+});
+
+describe('describing a saying', () => {
+  it('joins proverbs and keeps the rest whole', () => {
+    expect(fullSaying('proverbs', BASE_DATA.proverbs[0])).toBe('Tsuro pfupi haitemi uswa urefu');
+    expect(fullSaying('metaphors', BASE_DATA.metaphors[1])).toBe('Kudya danga');
+  });
+
+  it('has a meaning for every saying', () => {
+    for (const genre of ['proverbs', 'metaphors', 'ideophones'] as const)
+      for (const item of BASE_DATA[genre]) {
+        expect(shortMeaning(genre, item)).toBeTruthy();
+        expect(sayingDetails(genre, item).every(([, text]) => text)).toBe(true);
+      }
+  });
+
+  it('writes a sentence as a choice', () => expect(asChoice('To eat the kraal.')).toBe('to eat the kraal'));
+
+  it('uses the corrected proverb meanings', () => {
+    const text = JSON.stringify(BASE_DATA.proverbs);
+    expect(text).not.toMatch(/flies|fox goes|no helper/i);
+    expect(text).toMatch(/jackal/);
+  });
+});
+
+describe('sounds', () => {
+  it('stay small enough for mobile data', () => {
+    const total = readdirSync('public/sounds').reduce((n, f) => n + statSync(`public/sounds/${f}`).size, 0);
+    expect(total).toBeLessThan(400_000);
+  });
+
+  it('are all where the code looks for them', () => {
+    const used = [...readFileSync('src/context/AudioContext.tsx', 'utf8').matchAll(/'(\/sounds\/[^']+)'/g)].map(m => m[1]);
+    expect(used).toHaveLength(4);
+    for (const f of used) expect(existsSync(`public${f}`), f).toBe(true);
   });
 });
 

@@ -5,29 +5,73 @@ import TeacherPage from '@/app/teacher/page';
 import { App } from '@/components/App';
 import { IdeophoneStage } from '@/components/content/IdeophoneStage';
 import { BASE_DATA, MutaurosiriCategory } from '@/data/mutaurosiri';
-import { firstHalf } from '@/lib/performance';
-import { loadCustomData } from '@/lib/mutaurosiri-utils';
+import { EMPTY_GAME, GameState, LITERAL } from '@/lib/game';
+import { MUTAUROSIRI_STORAGE, loadCustomData } from '@/lib/mutaurosiri-utils';
+import { asChoice } from '@/lib/saying';
+import { readJSON, writeJSON } from '@/lib/storage';
 import { chooseLanguage, renderApp } from './helpers';
 
 const user = userEvent.setup();
 const press = (name: RegExp | string) => user.click(screen.getByRole('button', { name }));
 
-async function play(genre: RegExp) {
+type Genre = MutaurosiriCategory;
+const NAMES: Record<Genre, RegExp> = { proverbs: /^Proverbs/, metaphors: /^Metaphors/, ideophones: /^Ideophones/ };
+
+/** Marks every saying as already met, so a round opens on its first question. */
+const alreadyMet = () =>
+  writeJSON(MUTAUROSIRI_STORAGE.game, {
+    progress: Object.fromEntries(Object.values(BASE_DATA).flat().map(i => [i.id, { stars: 0, due: false }])),
+    round: null,
+  });
+
+async function play(genre: Genre, { met = true, type = false } = {}) {
   chooseLanguage('en');
-  renderApp(<App />);
-  await press(genre);
+  if (met) alreadyMet();
+  const view = renderApp(<App />);
+  await press(NAMES[genre]);
+  if (type) await press('Type (harder)');
   await press('Start');
+  return view;
 }
 
-function currentAnswer(genre: MutaurosiriCategory) {
-  const text = document.querySelector('main')!.textContent!;
-  return BASE_DATA[genre].find(i => text.includes(firstHalf(i.prompt)))!.answer;
+const saved = () => readJSON<GameState>(MUTAUROSIRI_STORAGE.game, EMPTY_GAME);
+
+/** What is being asked right now, read from the saved game. */
+function current(genre: Genre) {
+  const round = saved().round!;
+  const step = round.steps[round.at];
+  if (step.type !== 'ask') throw new Error('Not a question');
+  return { question: step.question, item: BASE_DATA[genre].find(i => i.id === step.question.itemId)! };
 }
 
-const answer = async (text: string) => {
-  await user.type(screen.getByLabelText(/end\?|mean\?|happening\?/), text);
-  await press('Check');
+const tray = () => within(screen.getByRole('group', { name: 'Tap the words in order' }));
+const optionButton = (genre: Genre, id: string) => {
+  const { question, item } = current(genre);
+  const option = id === LITERAL ? item : BASE_DATA[genre].find(i => String(i.id) === id)!;
+  const text = { meaning: id === LITERAL ? asChoice(option.english) : option.answer, picture: option.english, word: option.prompt }[question.kind as 'meaning'];
+  return screen.getByRole('button', { name: text });
 };
+
+async function answerRight(genre: Genre) {
+  const { question, item } = current(genre);
+  if (question.kind === 'tiles') {
+    for (const word of item.answer.split(' ')) await user.click(tray().getAllByRole('button', { name: word }).find(b => !(b as HTMLButtonElement).disabled)!);
+    await press('Check');
+  } else if (question.kind === 'type') {
+    await user.type(screen.getByLabelText(/end\?|mean\?|happening\?/), item.answer);
+    await press('Check');
+  } else await user.click(optionButton(genre, String(item.id)));
+}
+
+async function answerWrong(genre: Genre) {
+  const { question, item } = current(genre);
+  const { wrong } = saved().round!;
+  if (question.kind === 'tiles') {
+    const bad = question.tiles!.find(t => !item.answer.split(' ').includes(t))!;
+    await user.click(tray().getByRole('button', { name: bad }));
+    await press('Check');
+  } else await user.click(optionButton(genre, question.options!.find(o => o !== String(item.id) && !wrong.includes(o))!));
+}
 
 beforeEach(() => window.history.replaceState(null, ''));
 
@@ -45,94 +89,161 @@ describe('first visit', () => {
 });
 
 describe('playing', () => {
-  it('proverbs: the two halves join when answered', async () => {
-    await play(/^Proverbs/);
+  it('introduces a new saying before asking about it', async () => {
+    await play('proverbs', { met: false });
+    expect(screen.getByText('A new one to learn')).toBeInTheDocument();
+    expect(screen.getByText('1 of 10')).toBeInTheDocument();
+    await press('Got it');
+    await press('Got it');
+    expect(screen.getByText('How does it end?')).toBeInTheDocument();
+  });
+
+  it('proverbs: words build the ending, and the halves join', async () => {
+    await play('proverbs');
+    const { item } = current('proverbs');
     expect(screen.getByTestId('proverb')).toHaveAttribute('data-state', 'open');
-    const right = currentAnswer('proverbs');
-    await answer(right);
+    await answerRight('proverbs');
     expect(screen.getByTestId('proverb')).toHaveAttribute('data-state', 'correct');
-    expect(within(screen.getByTestId('proverb')).getByText(right)).toBeInTheDocument();
-    expect(screen.getByText('Correct!')).toBeInTheDocument();
+    expect(within(screen.getByTestId('proverb')).getByText(item.answer)).toBeInTheDocument();
+    expect(screen.getByText('You earned a star')).toBeInTheDocument();
   });
 
-  it('metaphors: the card turns over, and the meaning is not in the page before that', async () => {
-    await play(/^Metaphors/);
-    const right = currentAnswer('metaphors');
-    expect(screen.queryByText(right)).not.toBeInTheDocument();
-    await answer('zzz');
+  it('proverbs: a laid word can be taken back, and right words stay after a wrong try', async () => {
+    await play('proverbs');
+    const { item, question } = current('proverbs');
+    const [first] = item.answer.split(' ');
+    const bad = question.tiles!.find(t => !item.answer.split(' ').includes(t))!;
+    await user.click(tray().getByRole('button', { name: bad }));
+    await press(`Take back ${bad}`);
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
+    await user.click(tray().getByRole('button', { name: first }));
+    await user.click(tray().getByRole('button', { name: bad }));
+    await press('Check');
+    expect(screen.getByText('Not quite. Try once more.')).toBeInTheDocument();
+    const laid = within(screen.getByRole('list', { name: 'Your answer' }));
+    expect(laid.getAllByRole('button').map(b => b.textContent)).toEqual([first]);
+    expect(laid.getByRole('button', { name: first })).toBeDisabled();
+  });
+
+  it('metaphors: a wrong choice is crossed out, then the card turns to the meaning', async () => {
+    await play('metaphors');
+    const { item } = current('metaphors');
+    const literal = optionButton('metaphors', LITERAL);
+    await user.click(literal);
+    expect(literal).toBeDisabled();
+    expect(screen.getByTestId('metaphor')).toHaveAttribute('data-flipped', 'false');
+    await answerRight('metaphors');
     expect(screen.getByTestId('metaphor')).toHaveAttribute('data-flipped', 'true');
-    expect(screen.getByText(right)).toBeInTheDocument();
-    expect(screen.getByText('You wrote: zzz')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '2 lives left' })).toBeInTheDocument();
+    expect(screen.getByText(item.answer)).toBeInTheDocument();
+    expect(screen.getByText('Correct! You got there.')).toBeInTheDocument();
+    expect(screen.queryByText('You earned a star')).not.toBeInTheDocument();
   });
 
-  it('ideophones: the word performs only once answered', async () => {
-    await play(/^Ideophones/);
-    expect(screen.getByTestId('ideophone-stage')).toHaveAttribute('data-playing', 'false');
-    await answer(currentAnswer('ideophones'));
-    expect(screen.getByTestId('ideophone-stage')).toHaveAttribute('data-playing', 'true');
+  it('ideophones: never shows the word and its picture together until answered', async () => {
+    await play('ideophones');
+    for (let i = 0; i < 5; i++) {
+      const { question, item } = current('ideophones');
+      const stage = screen.queryByTestId('ideophone-stage');
+      if (question.kind === 'word') {
+        expect(stage).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Listen' })).not.toBeInTheDocument();
+      } else {
+        expect(stage).toHaveAttribute('data-playing', 'false');
+        expect(screen.getAllByRole('img', { name: item.english })).toHaveLength(1);
+      }
+      await answerRight('ideophones');
+      expect(screen.getByTestId('ideophone-stage')).toHaveAttribute('data-playing', 'true');
+      await press(i < 4 ? 'Next' : 'See my results');
+    }
+    expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeInTheDocument();
   });
 
-  it('clears the answer box for the next question and shows the hint on request', async () => {
-    await play(/^Proverbs/);
-    await user.type(screen.getByLabelText('How does it end?'), 'half an ans');
+  it('shows the hint on request', async () => {
+    await play('proverbs');
+    const { item } = current('proverbs');
+    expect(screen.queryByText(item.clue)).not.toBeInTheDocument();
     await press('Hint');
-    const text = document.querySelector('main')!.textContent!;
-    expect(BASE_DATA.proverbs.some(p => text.includes(p.clue))).toBe(true);
-    await press('Skip');
-    expect(screen.getByLabelText('How does it end?')).toHaveValue('');
-    expect(screen.getByText('2 of 5')).toBeInTheDocument();
+    expect(screen.getByText(item.clue)).toBeInTheDocument();
   });
 
-  it('finishes with results, then plays again', async () => {
-    await play(/^Proverbs/);
-    await answer(currentAnswer('proverbs'));
+  it('typing: forgives nothing silly, and clears for the next question', async () => {
+    await play('metaphors', { type: true });
+    await user.type(screen.getByLabelText('What does it really mean?'), 'a{Enter}');
+    expect(screen.getByText('Not quite. Try once more.')).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('What does it really mean?'));
+    await answerRight('metaphors');
     await press('Next');
-    for (let i = 0; i < 3; i++) await press('Skip');
+    expect(screen.getByLabelText('What does it really mean?')).toHaveValue('');
+  });
+
+  it('a refresh keeps the answer, so it cannot be scored twice', async () => {
+    const view = await play('proverbs');
+    await answerRight('proverbs');
+    const before = saved();
+    view.unmount();
+    renderApp(<App />);
+    expect(screen.getByText('You earned a star')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Check' })).not.toBeInTheDocument();
+    expect(saved()).toEqual(before);
+  });
+
+  it('asks a missed question again at the end, then shows results at the top and plays again', async () => {
+    await play('metaphors');
+    const missed = current('metaphors').item;
+    await answerWrong('metaphors');
+    await answerWrong('metaphors');
+    expect(screen.getByText('Here is the answer.')).toBeInTheDocument();
+    await press('Next');
+    for (let i = 0; i < 4; i++) {
+      await answerRight('metaphors');
+      await press('Next');
+    }
+    expect(screen.getByText('One more look')).toBeInTheDocument();
+    expect(current('metaphors').item).toBe(missed);
+    await answerRight('metaphors');
     vi.mocked(window.scrollTo).mockClear();
-    await press('Skip');
+    await press('See my results');
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(screen.getByText('Round finished!')).toBeInTheDocument();
-    expect(screen.getByText('1/5')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '1 of 3 stars' })).toBeInTheDocument();
+    expect(screen.getByText('4 of 45 stars, Starter')).toBeInTheDocument();
     await press('Play again');
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
+    expect(current('metaphors').item).toBe(missed);
   });
 
   it('goes home from the results', async () => {
-    await play(/^Proverbs/);
-    for (let i = 0; i < 5; i++) await press('Skip');
+    await play('proverbs');
+    while (!saved().round!.done) {
+      await press('Show me');
+      await press(/^Next$|^See my results$/);
+    }
+    expect(screen.getByRole('img', { name: '0 of 3 stars' })).toBeInTheDocument();
     await press('Home');
     expect(screen.getByRole('button', { name: /^Metaphors/ })).toBeInTheDocument();
   });
 
-  it('shows the last answer before saying the lives are gone, then starts afresh', async () => {
-    await play(/^Proverbs/);
-    for (let i = 0; i < 3; i++) {
-      await answer('zzz');
-      expect(screen.getByText('Not quite. Here is the answer.')).toBeInTheDocument();
-      await press(i < 2 ? 'Next' : 'See my results');
-    }
-    expect(screen.getByText('No lives left')).toBeInTheDocument();
-    await press('Start again');
-    expect(screen.getByRole('img', { name: '3 lives left' })).toBeInTheDocument();
-  });
-
   it('asks before leaving, and leaving goes home', async () => {
-    await play(/^Proverbs/);
+    await play('proverbs');
     await press('Leave');
-    const dialog = screen.getByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Keep playing' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Keep playing' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await press('Leave');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Leave' }));
     expect(screen.getByRole('button', { name: /^Metaphors/ })).toBeInTheDocument();
+    expect(saved().round).toBeNull();
   });
 
   it('steps back one screen with the browser back button', async () => {
-    await play(/^Proverbs/);
+    await play('proverbs');
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument());
+  });
+
+  it('ignores points and lives saved by the old version', () => {
+    chooseLanguage('en');
+    writeJSON(MUTAUROSIRI_STORAGE.oldState, { category: 'proverbs', score: 500, lives: 0, appPhase: 'play', pool: [] });
+    renderApp(<App />);
+    expect(screen.getByRole('button', { name: /^Proverbs/ })).toBeInTheDocument();
+    expect(screen.queryByText(/stars/)).not.toBeInTheDocument();
   });
 });
 

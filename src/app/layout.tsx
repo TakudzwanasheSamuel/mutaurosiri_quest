@@ -6,7 +6,8 @@ import '@fontsource/andika/latin-700.css';
 import './globals.css';
 import { AppProvider } from '@/context/AppContext';
 import { AudioProvider } from '@/context/AudioContext';
-import { MutaurosiriProvider } from '@/context/MutaurosiriContext';
+import { ContentProvider } from '@/context/ContentContext';
+import { GameProvider } from '@/context/GameContext';
 
 export const metadata: Metadata = {
   title: 'Mutaurosiri Quest | Tsumo, madimikira, nyaudzosingwi',
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <AppProvider>
-          <MutaurosiriProvider>
-            <AudioProvider>{children}</AudioProvider>
-          </MutaurosiriProvider>
+          <ContentProvider>
+            <GameProvider>
+              <AudioProvider>{children}</AudioProvider>
+            </GameProvider>
+          </ContentProvider>
         </AppProvider>
       </body>
     </html>

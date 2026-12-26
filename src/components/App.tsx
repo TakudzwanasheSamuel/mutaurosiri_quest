@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
+import { useGame } from '@/context/GameContext';
 import type { MutaurosiriCategory } from '@/data/mutaurosiri';
 import { HomeScreen } from './screens/HomeScreen';
 import { LanguageScreen } from './screens/LanguageScreen';
@@ -19,8 +19,7 @@ type Screen = 'home' | 'setup' | 'play' | 'learn' | 'language';
  */
 export function App() {
   const { ready: settingsReady, lang } = useApp();
-  const game = useMutaurosiri();
-  const { ready: gameReady, appPhase, startPlay, goHome, roundOver, lives, feedback } = game;
+  const { ready: gameReady, round, start, leave } = useGame();
   const [stack, setStack] = useState<Screen[]>(['home']);
   const [genre, setGenre] = useState<MutaurosiriCategory>('proverbs');
   const screen = stack[stack.length - 1];
@@ -50,16 +49,16 @@ export function App() {
   useEffect(() => {
     if (!gameReady || resumed.current) return;
     resumed.current = true;
-    if (appPhase === 'play') open('play');
-  }, [gameReady, appPhase, open]);
+    if (round) open('play');
+  }, [gameReady, round, open]);
 
-  // Leaving the round, by any route, returns the game to its resting state.
+  // Leaving the round, by any route, ends it. Stars are already saved.
   const previous = useRef<Screen>(screen);
   useEffect(() => {
-    if (previous.current === 'play' && screen !== 'play') goHome();
+    if (previous.current === 'play' && screen !== 'play') leave();
     previous.current = screen;
     window.scrollTo(0, 0);
-  }, [screen, goHome]);
+  }, [screen, leave]);
 
   if (!settingsReady || !gameReady) return null;
   if (!lang) return <LanguageScreen firstRun onDone={() => undefined} />;
@@ -72,15 +71,15 @@ export function App() {
         <SetupScreen
           genre={genre}
           onBack={back}
-          onStart={() => {
-            startPlay(genre);
+          onStart={mode => {
+            start(genre, mode);
             open('play');
           }}
         />
       );
     case 'play':
-      // Out of lives ends the round, but only after the learner has seen the answer.
-      return roundOver || (lives === 0 && !feedback) ? <ResultsScreen onHome={home} /> : <PlayScreen onLeave={home} />;
+      if (!round) return null;
+      return round.done ? <ResultsScreen round={round} onHome={home} /> : <PlayScreen round={round} onLeave={home} />;
     case 'learn':
       return <LearnScreen onBack={back} />;
     default:

@@ -76,27 +76,14 @@ export function SoundButton() {
   return <IconButton icon={isMuted ? 'soundOff' : 'soundOn'} label={say(isMuted ? 'soundOn' : 'soundOff')} onClick={toggleMute} />;
 }
 
-/* ── Stars, lives, progress ───────────────────────────── */
+/* ── Stars and progress ───────────────────────────── */
 
-export function Stars({ count, size = 56, label }: Readonly<{ count: number; size?: number; label: string }>) {
+export function Stars({ count, size = 56, label, still }: Readonly<{ count: number; size?: number; label: string; /** No pop-in, for small stars in lists. */ still?: boolean }>) {
   return (
-    <span className={s.stars} role="img" aria-label={label}>
+    <span className={s.stars} role="img" aria-label={label} data-still={still}>
       {[1, 2, 3].map(i => (
         <span key={i} className={s.star} data-on={i <= count}>
           <Icon name="star" size={size} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-export function Lives({ count }: Readonly<{ count: number }>) {
-  const { say } = useApp();
-  return (
-    <span className={s.lives} role="img" aria-label={say('livesLeft', { n: count })}>
-      {[1, 2, 3].map(i => (
-        <span key={i} data-on={i <= count}>
-          <Icon name="heart" size={24} />
         </span>
       ))}
     </span>

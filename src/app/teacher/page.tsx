@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
+import { useContent } from '@/context/ContentContext';
 import { CATEGORY_META, type MutaurosiriCategory } from '@/data/mutaurosiri';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -15,7 +15,7 @@ export default function TeacherPage() {
     exportTeacherJson,
     verifyTeacherPin,
     changeTeacherPin,
-  } = useMutaurosiri();
+  } = useContent();
 
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');

@@ -87,7 +87,12 @@
   height: auto;
 }
 
-.tile span {
+.tile .stars {
+  margin-top: auto;
+  padding: 0 12px 10px;
+}
+
+.name {
   padding: 10px 12px 12px;
   font-family: var(--font-display-stack);
   font-size: var(--text-md);

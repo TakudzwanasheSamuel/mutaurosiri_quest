@@ -24,7 +24,7 @@ export const CATEGORY_META: Record<
   ideophones: { label: 'Nyaudzosingwi / Ideophones', short: 'Ideophones' },
 };
 
-/** Bundled content — same as mutaurosiri_webapp/data.js */
+/** Bundled content. Corrected since the prototype in mutaurosiri_webapp/data.js. */
 export const BASE_DATA: MutaurosiriDataset = {
   proverbs: [
     {
@@ -43,8 +43,8 @@ export const BASE_DATA: MutaurosiriDataset = {
       prompt: 'Zizi kugara muhuku ____',
       answer: 'hunzi ndava hukuwo',
       clue: 'Think of an owl sitting among chickens.',
-      english: 'When an owl lives among chickens, flies may think they are chickens too.',
-      explanation: 'Association with a group can create mistaken identity or assumptions.',
+      english: 'The owl that lives among chickens says, “I am a chicken too.”',
+      explanation: 'Living among a group does not make you one of them.',
       difficulty: 2,
       image: 'owl_chickens.svg',
       keywords: ['owl', 'chickens'],
@@ -76,12 +76,12 @@ export const BASE_DATA: MutaurosiriDataset = {
       id: 5,
       prompt: 'Kure kwegava ____',
       answer: 'ndokusina mutsubvu',
-      clue: 'Think of a fox far away where there is no helper or support.',
-      english: 'The fox goes far only where there is no mutsubvu.',
-      explanation: 'Distance is sometimes chosen where no opposition or restraint exists.',
+      clue: 'Think of a jackal and the sweet fruit it loves.',
+      english: 'No distance is too far for the jackal if there is a mutsubvu tree.',
+      explanation: 'People will go to any length for what they really want.',
       difficulty: 3,
       image: 'fox_far.svg',
-      keywords: ['fox', 'far away'],
+      keywords: ['jackal', 'far away', 'fruit'],
     },
   ],
   metaphors: [

@@ -17,8 +17,6 @@ const PATHS = {
 
 const FILLED = {
   star: 'M12 2.6l2.85 5.95 6.5.82-4.8 4.5 1.24 6.45L12 17.2l-5.79 3.12 1.24-6.45-4.8-4.5 6.5-.82z',
-  heart: 'M12 20.5C5.5 16 3 12.7 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.5-2.5 6.8-9 11.3z',
-  flame: 'M12.5 2.5c.8 3.5 5.5 6 5.5 11a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5.3.2 1.6.8 2.5 1.7 3 .6-3-.2-5.7 2.3-8.7z',
 } as const;
 
 export type IconName = keyof typeof PATHS | keyof typeof FILLED;

@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { useAudioManager } from '@/context/AudioContext';
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
+import { useContent } from '@/context/ContentContext';
+import { useGame } from '@/context/GameContext';
 import type { MutaurosiriCategory } from '@/data/mutaurosiri';
+import { summary } from '@/lib/game';
 import { Icon, SoundButton, Txt } from '@/components/kit';
 import s from './HomeScreen.module.css';
 
@@ -24,7 +26,9 @@ interface Props {
 
 export function HomeScreen({ onGenre, onLearn, onLanguage }: Readonly<Props>) {
   const { lang, say } = useApp();
-  const { score, rank } = useMutaurosiri();
+  const { content } = useContent();
+  const { progress } = useGame();
+  const { stars, maxStars, rank } = summary(Object.values(content).flat(), progress);
   const { playClick } = useAudioManager();
   const tap = (go: () => void) => () => {
     playClick();
@@ -49,11 +53,11 @@ export function HomeScreen({ onGenre, onLearn, onLanguage }: Readonly<Props>) {
             <p className={s.tagline}>
               <Txt k="tagline" />
             </p>
-            {score > 0 && (
+            {stars > 0 && (
               <p className={s.score}>
                 <Icon name="star" size={22} />
                 <span>
-                  {say('points', { n: score })}, {rank}
+                  {say('starTotal', { n: stars, max: maxStars })}, {say(`rank.${rank}`)}
                 </span>
               </p>
             )}

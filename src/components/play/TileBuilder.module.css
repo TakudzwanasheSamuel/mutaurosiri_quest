@@ -1,0 +1,84 @@
+.builder {
+  display: grid;
+  gap: 12px;
+}
+
+.label {
+  text-align: center;
+  font-family: var(--font-read-stack);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.label > span {
+  justify-content: center;
+}
+
+.laid,
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.laid {
+  align-items: center;
+  align-content: center;
+  min-height: 68px;
+  padding: 8px;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 2px dashed var(--accent);
+}
+
+.empty {
+  font-family: var(--font-read-stack);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.empty > span {
+  justify-content: center;
+}
+
+.laid button,
+.tray button {
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display-stack);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tray button {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--accent);
+}
+
+.tray button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+/* A used tile leaves its gap behind, so the others do not jump about. */
+.tray button:disabled {
+  visibility: hidden;
+}
+
+.laid button {
+  background: var(--accent);
+  color: #fff;
+}
+
+.laid button[data-locked='true'] {
+  background: var(--leaf);
+  cursor: default;
+}

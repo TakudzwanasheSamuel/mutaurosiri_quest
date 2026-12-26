@@ -6,16 +6,13 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 8px;
-  background: var(--mist);
-}
-
-.bar {
   display: flex;
   align-items: center;
   gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 10px;
+  background: var(--mist);
 }
 
 .progress {
@@ -29,35 +26,6 @@
   line-height: 1.2;
 }
 
-.stats {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 8px;
-}
-
-.stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--font-display-stack);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.stat[data-kind='score'] {
-  margin-left: auto;
-  font-size: var(--text-lg);
-}
-
-.stat[data-kind='score'] svg {
-  color: var(--gold);
-}
-
-.stat[data-kind='streak'] svg {
-  color: #d9621f;
-}
-
 .main {
   max-width: 640px;
   margin: 0 auto;
@@ -66,14 +34,21 @@
   gap: 14px;
 }
 
-.empty {
-  padding: 48px var(--gutter);
+.again {
   text-align: center;
+  font-family: var(--font-display-stack);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.again > span {
+  justify-content: center;
 }
 
 .tools {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
 }
 
@@ -83,6 +58,7 @@
   padding: 8px 4px;
 }
 
+.notice,
 .hint {
   display: flex;
   align-items: flex-start;
@@ -91,6 +67,22 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 2px solid var(--gold);
+}
+
+.notice {
+  align-items: center;
+  border-color: transparent;
+  background: var(--miss-soft);
+  color: var(--miss);
+  font-weight: 700;
+}
+
+.notice > span {
+  align-items: flex-start;
+}
+
+.notice svg {
+  flex-shrink: 0;
 }
 
 .hint svg {
@@ -141,10 +133,17 @@
   font-weight: 700;
 }
 
-.wrote {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-  overflow-wrap: anywhere;
+.star {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display-stack);
+  font-weight: 600;
+}
+
+.star svg {
+  color: var(--gold);
+  animation: pop-in 0.5s 0.2s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
 .actions {

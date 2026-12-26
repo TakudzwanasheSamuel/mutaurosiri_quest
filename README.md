@@ -7,15 +7,27 @@ The canonical app lives in this repo (Next.js). A static **HTML/CSS/JS prototype
 ## Features
 
 - **Three genres, each played its own way**
-  - *Tsumo* (proverbs): two stones, one with the first half. Your answer joins them.
-  - *Madimikira* (metaphors): a card with the picture the words paint. Answer, and it turns over to the real meaning.
-  - *Nyaudzosingwi* (ideophones): the word acts itself out. *Ndo-o* goes dark, *ngwe-e* shines, *ngondongondo* falls apart.
+  - *Tsumo* (proverbs): build the second half from word tiles, and the two stones join.
+  - *Madimikira* (metaphors): choose the real meaning, not the word-for-word one, and the card turns over.
+  - *Nyaudzosingwi* (ideophones): match words and pictures, both ways. The word then acts itself out: *ndo-o* goes dark, *ngwe-e* shines, *ngondongondo* falls apart.
 - **English, ChiShona or both**, chosen on the first visit
 - **Learn them all**: every saying with its picture and meaning, with search and filters
-- **Rounds** with three lives, hints, streaks, stars, ranks and a results screen
+- **Typing** as a harder mode. It forgives small spelling slips, but never part of an answer
+- **Rounds that teach**: see the rules below
 - **Speech** through the Web Speech API; prefers Shona/Zimbabwe voices when the device has them
 - **Teacher panel** at `/teacher`
 - **Progress** saved in the browser; a refresh carries on mid-round
+
+## Rules of the game
+
+All of these live in `src/lib/game.ts`, which has no React in it, and are covered by `tests/game.test.ts`.
+
+- A round has five sayings: missed ones first, then new ones, then those with the fewest stars.
+- A new saying is shown with its meaning before it is asked about.
+- Every question allows two tries. After that the answer is shown, and the question comes back once at the end.
+- Right first time, with no hint, earns a star. A saying with three stars is mastered. Stars are never taken away.
+- Rank counts sayings mastered: 3 for Heritage Explorer, 8 for Culture Champion, 15 for Nhaka Master.
+- The five easiest sayings in a genre are open first. Each one learned opens another.
 
 ## Design system
 
@@ -58,11 +70,11 @@ src/
 │   ├── App.tsx         Screen switching and back-button handling
 │   ├── kit/            Bilingual text, buttons, icons, stars, lives, sheets
 │   ├── screens/        Language, Home, Setup, Play, Results, Learn
-│   ├── play/           Prompt (one per genre) and AnswerForm
+│   ├── play/           Prompt (one per genre), tiles, choices, typing, meet card
 │   └── content/        Pictures, the ideophone stage, the saying sheet
-├── context/            Language, game state, audio
+├── context/            Language, content, game state, audio
 ├── data/               Built-in sayings
-└── lib/                Interface text, rounds, storage, answer checking
+└── lib/                Game rules, answer checking, interface text, storage
 tests/                  Vitest and Testing Library
 docs/brand/             Full-size logo (not served to visitors)
 mutaurosiri_webapp/     Original static prototype (reference only)
