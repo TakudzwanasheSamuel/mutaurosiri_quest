@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
+import { useContent } from '@/context/ContentContext';
+import { useGame } from '@/context/GameContext';
 import type { MutaurosiriCategory, MutaurosiriItem } from '@/data/mutaurosiri';
-import { Icon, TopBar, Txt } from '@/components/kit';
+import { Icon, Stars, TopBar, Txt } from '@/components/kit';
 import { ItemPicture } from '@/components/content/ItemPicture';
 import { SayingSheet } from '@/components/content/SayingSheet';
 import { firstHalf } from '@/lib/performance';
@@ -26,14 +27,15 @@ function matches({ item }: Saying, query: string) {
 
 export function LearnScreen({ onBack }: Readonly<{ onBack: () => void }>) {
   const { say } = useApp();
-  const { merged } = useMutaurosiri();
+  const { content } = useContent();
+  const { progress } = useGame();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Saying | null>(null);
 
   const all = useMemo<Saying[]>(
-    () => (['proverbs', 'metaphors', 'ideophones'] as const).flatMap(genre => merged[genre].map(item => ({ genre, item }))),
-    [merged],
+    () => (['proverbs', 'metaphors', 'ideophones'] as const).flatMap(genre => content[genre].map(item => ({ genre, item }))),
+    [content],
   );
   const shown = all.filter(x => (filter === 'all' || x.genre === filter) && matches(x, query));
 
@@ -63,7 +65,14 @@ export function LearnScreen({ onBack }: Readonly<{ onBack: () => void }>) {
               <li key={`${x.genre}-${x.item.id}`} data-genre={x.genre}>
                 <button type="button" className={s.tile} onClick={() => setOpen(x)}>
                   <ItemPicture item={x.item} />
-                  <span lang="sn">{firstHalf(x.item.prompt)}</span>
+                  <span className={s.name} lang="sn">
+                    {firstHalf(x.item.prompt)}
+                  </span>
+                  {progress[x.item.id] && (
+                    <span className={s.stars}>
+                      <Stars still count={progress[x.item.id].stars} size={20} label={say('starsLabel', { n: progress[x.item.id].stars })} />
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

@@ -2,30 +2,32 @@
 
 import { useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
-import { Button, Icon, IconButton, IconName, SoundButton, Stars, Txt } from '@/components/kit';
+import { useContent } from '@/context/ContentContext';
+import { useGame } from '@/context/GameContext';
+import { Button, IconButton, SoundButton, Stars, Txt } from '@/components/kit';
 import { ItemPicture } from '@/components/content/ItemPicture';
-import { firstHalf } from '@/lib/performance';
-import { RoundOutcome, starsForRound } from '@/lib/round';
+import { Round, roundStars, summary } from '@/lib/game';
+import { fullSaying, shortMeaning } from '@/lib/saying';
 import s from './ResultsScreen.module.css';
 
-const OUTCOME_ICON: Record<RoundOutcome, IconName> = { correct: 'check', missed: 'close', skipped: 'skip' };
+const OUTCOMES = ['first', 'helped', 'shown'] as const;
 
-export function ResultsScreen({ onHome }: Readonly<{ onHome: () => void }>) {
+export function ResultsScreen({ round, onHome }: Readonly<{ round: Round; onHome: () => void }>) {
   const { say } = useApp();
-  const { category, pool, round, lives, score, rank, startPlay, resetGame } = useMutaurosiri();
+  const { content, byId } = useContent();
+  const { progress, start } = useGame();
+  const { genre, results } = round;
+  const stars = roundStars(results);
+  const overall = summary(Object.values(content).flat(), progress);
+
   // The last question may have been scrolled; results always open at the top.
   // Braces matter: scrollTo returns a promise in newer browsers, and React would treat it as a cleanup.
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const outOfLives = lives === 0;
-  const stars = starsForRound(round, pool.length);
-  const correct = round.filter(r => r.outcome === 'correct').length;
-
   return (
-    <div className={s.screen} data-genre={category}>
+    <div className={s.screen} data-genre={genre}>
       <header className={s.top}>
         <IconButton icon="home" label={say('home')} onClick={onHome} />
         <SoundButton />
@@ -33,40 +35,26 @@ export function ResultsScreen({ onHome }: Readonly<{ onHome: () => void }>) {
       <main className={s.main}>
         <Stars count={stars} label={say('starsLabel', { n: stars })} />
         <h1 className={s.title}>
-          <Txt k={outOfLives ? 'livesGone' : 'roundDone'} />
+          <Txt k="roundDone" />
         </h1>
-        {outOfLives && (
-          <p>
-            <Txt k="livesGoneBody" />
-          </p>
-        )}
 
         <dl className={s.tally}>
-          <div>
-            <dt>
-              <Txt k="correctCount" />
-            </dt>
-            <dd>
-              {correct}/{pool.length}
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <Txt k="score" />
-            </dt>
-            <dd>{score}</dd>
-          </div>
-          <div>
-            <dt>
-              <Txt k="rank" />
-            </dt>
-            <dd className={s.rank}>{rank}</dd>
-          </div>
+          {OUTCOMES.map(o => (
+            <div key={o} data-outcome={o}>
+              <dt>
+                <Txt k={`result.${o}`} />
+              </dt>
+              <dd>{results.filter(r => r.outcome === o).length}</dd>
+            </div>
+          ))}
         </dl>
+        <p className={s.rank}>
+          {say('starTotal', { n: overall.stars, max: overall.maxStars })}, {say(`rank.${overall.rank}`)}
+        </p>
 
         <div className={s.actions}>
-          <Button block icon="restart" onClick={outOfLives ? resetGame : () => startPlay(category)}>
-            <Txt k={outOfLives ? 'startAgain' : 'playAgain'} inline />
+          <Button block icon="restart" onClick={() => start(genre, round.mode)}>
+            <Txt k="playAgain" inline />
           </Button>
           <Button block variant="secondary" onClick={onHome}>
             <Txt k="chooseAnother" inline />
@@ -74,22 +62,20 @@ export function ResultsScreen({ onHome }: Readonly<{ onHome: () => void }>) {
         </div>
 
         <ul className={s.review}>
-          {round.map(r => {
-            const item = pool.find(p => p.id === r.itemId);
+          {results.map(r => {
+            const item = byId.get(r.itemId);
             if (!item) return null;
+            const earned = progress[item.id]?.stars ?? 0;
             return (
-              <li key={r.itemId} data-outcome={r.outcome}>
+              <li key={r.itemId}>
                 <ItemPicture item={item} />
-                <p>
-                  <span className={s.saying} lang="sn">
-                    {category === 'proverbs' ? `${firstHalf(item.prompt)} ${item.answer}` : item.prompt}
-                  </span>
-                  <span className={s.meaning}>{category === 'proverbs' ? item.explanation : item.answer}</span>
-                </p>
-                <span className={s.mark}>
-                  <Icon name={OUTCOME_ICON[r.outcome]} size={20} />
-                  <span className="sr-only">{say(`result.${r.outcome}`)}</span>
-                </span>
+                <div>
+                  <p className={s.saying} lang="sn">
+                    {fullSaying(genre, item)}
+                  </p>
+                  <p className={s.meaning}>{shortMeaning(genre, item)}</p>
+                  <Stars still count={earned} size={20} label={`${say(`result.${r.outcome}`)}. ${say('starsLabel', { n: earned })}`} />
+                </div>
               </li>
             );
           })}

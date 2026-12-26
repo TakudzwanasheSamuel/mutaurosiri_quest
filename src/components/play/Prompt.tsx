@@ -2,6 +2,7 @@
 
 import type React from 'react';
 import type { MutaurosiriCategory, MutaurosiriItem } from '@/data/mutaurosiri';
+import type { QuestionKind } from '@/lib/game';
 import { firstHalf } from '@/lib/performance';
 import { IdeophoneStage } from '@/components/content/IdeophoneStage';
 import { ItemPicture } from '@/components/content/ItemPicture';
@@ -12,25 +13,28 @@ export type PromptState = 'open' | 'correct' | 'missed';
 interface Props {
   genre: MutaurosiriCategory;
   item: MutaurosiriItem;
+  kind: QuestionKind;
   state: PromptState;
   /** Where the learner answers. For proverbs it sits inside the missing half. */
   answerSlot: React.ReactNode;
 }
 
 /** Each genre asks its question in the way the genre itself works. */
-export function Prompt({ genre, item, state, answerSlot }: Readonly<Props>) {
+export function Prompt({ genre, item, kind, state, answerSlot }: Readonly<Props>) {
   if (genre === 'proverbs') return <Proverb item={item} state={state} answerSlot={answerSlot} />;
   if (genre === 'metaphors') return <Metaphor item={item} state={state} answerSlot={answerSlot} />;
+  const open = state === 'open';
   return (
     <div className={s.stack}>
-      <ItemPicture item={item} className={s.picture} />
-      <IdeophoneStage item={item} playing={state !== 'open'} />
-      {state === 'open' && answerSlot}
+      {/* When the question is "which picture?" or "which word?", showing both would give it away. */}
+      {!(open && kind === 'picture') && <ItemPicture item={item} className={s.picture} alt={open ? item.english : ''} />}
+      {!(open && kind === 'word') && <IdeophoneStage item={item} playing={!open} />}
+      {open && answerSlot}
     </div>
   );
 }
 
-type PartProps = Omit<Props, 'genre'>;
+type PartProps = Omit<Props, 'genre' | 'kind'>;
 
 /** Two stones: the half we give, and the half the learner lays. */
 function Proverb({ item, state, answerSlot }: Readonly<PartProps>) {

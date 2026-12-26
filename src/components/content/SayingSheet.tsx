@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { useMutaurosiri } from '@/context/MutaurosiriContext';
 import type { MutaurosiriCategory, MutaurosiriItem } from '@/data/mutaurosiri';
 import { Button, IconButton, Sheet, Txt } from '@/components/kit';
-import { firstHalf } from '@/lib/performance';
-import type { StringKey } from '@/lib/i18n';
+import { fullSaying, sayingDetails } from '@/lib/saying';
+import { speak } from '@/lib/speech';
 import { IdeophoneStage } from './IdeophoneStage';
 import { ItemPicture } from './ItemPicture';
 import s from './SayingSheet.module.css';
@@ -16,16 +15,9 @@ interface Props {
   onClose: () => void;
 }
 
-function details(genre: MutaurosiriCategory, item: MutaurosiriItem): [StringKey, string][] {
-  if (genre === 'proverbs') return [['literally', item.english], ['meaning', item.explanation]];
-  if (genre === 'metaphors') return [['literally', item.english], ['meaning', item.answer], ['whenUsed', item.explanation]];
-  return [['meaning', item.answer], ['literally', item.english], ['whenUsed', item.explanation]];
-}
-
 /** Everything about one saying. Ideophones act themselves out, and again on every tap. */
 export function SayingSheet({ saying, onClose }: Readonly<Props>) {
   const { say } = useApp();
-  const { speak } = useMutaurosiri();
   const [plays, setPlays] = useState(0);
   useEffect(() => {
     setPlays(0);
@@ -33,7 +25,7 @@ export function SayingSheet({ saying, onClose }: Readonly<Props>) {
 
   if (!saying) return null;
   const { genre, item } = saying;
-  const full = genre === 'proverbs' ? `${firstHalf(item.prompt)} ${item.answer}` : item.prompt;
+  const full = fullSaying(genre, item);
 
   return (
     <Sheet open onClose={onClose} labelledBy="saying-title">
@@ -63,7 +55,7 @@ export function SayingSheet({ saying, onClose }: Readonly<Props>) {
           </h2>
         )}
         <dl className={s.details}>
-          {details(genre, item).map(([k, text]) => (
+          {sayingDetails(genre, item).map(([k, text]) => (
             <div key={k}>
               <dt>
                 <Txt k={k} inline />
