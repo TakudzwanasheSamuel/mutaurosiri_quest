@@ -15,7 +15,7 @@ The canonical app lives in this repo (Next.js). A static **HTML/CSS/JS prototype
 - **Typing** as a harder mode. It forgives small spelling slips, but never part of an answer
 - **Rounds that teach**: see the rules below
 - **Speech** through the Web Speech API; prefers Shona/Zimbabwe voices when the device has them
-- **Teacher panel** at `/teacher`
+- **Content admin** at `/admin`, where every change needs a second person's approval
 - **Progress** saved in the browser; a refresh carries on mid-round
 
 ## Rules of the game
@@ -59,19 +59,21 @@ Needs Node.js 22 or newer.
 | `npm run dev` | Dev server at http://localhost:9002 |
 | `npm run build` then `npm start` | Production build |
 | `npm test` | Run the tests |
+| `npm run test:rules` | Test the database rules (needs Java; see `vitest.rules.config.mts`). GitHub runs them on every pull request |
 | `npm run typecheck` | TypeScript check (also enforced by the build) |
 
 ## Project structure
 
 ```
 src/
-├── app/                Layout, tokens (globals.css), teacher panel
+├── app/                Layout, tokens (globals.css), admin page, content and picture routes
 ├── components/
 │   ├── App.tsx         Screen switching and back-button handling
 │   ├── kit/            Bilingual text, buttons, icons, stars, lives, sheets
 │   ├── screens/        Language, Home, Setup, Play, Results, Learn
 │   ├── play/           Prompt (one per genre), tiles, choices, typing, meet card
-│   └── content/        Pictures, the ideophone stage, the saying sheet
+│   ├── content/        Pictures, the ideophone stage, the saying sheet
+│   └── admin/          Sign-in, sayings, editor, approvals, people
 ├── context/            Language, content, game state, audio
 ├── data/               Built-in sayings
 └── lib/                Game rules, answer checking, interface text, storage
@@ -82,11 +84,31 @@ mutaurosiri_webapp/     Original static prototype (reference only)
 
 Built with Next.js 15, React 19 and TypeScript.
 
-## Teacher content
+## Content and approval
 
-- Unlock with PIN (initial default **1234**).
-- New items need prompt, answer, clue, English, explanation, difficulty, and image path (e.g. `/mutaurosiri/your.svg`).
-- **Export** downloads `mutaurosiri_teacher_content.json` (custom items only).
+Reviewers work at `/admin`. Nothing in the game links to it.
+
+1. Someone signs in with Google or email. An admin gives them access under **People**.
+2. A reviewer writes or changes a saying and sends it for approval.
+3. A **different** reviewer sees exactly what would change, and approves it or sends it back with a reason.
+4. Players see an approved change within a minute or two. A round in progress is never changed.
+
+The built-in sayings in `src/data/mutaurosiri.ts` ship with the app. Until they are approved they are marked "still being checked", and an admin can stop them being played.
+
+`firestore.rules` enforces all of this in the database, not only in the screens: nobody can approve their own change, and what is published must match the approved draft exactly.
+
+### The database is shared
+
+The Firebase project `wezalapa` also serves **Nhaka Mutupo**. Mutaurosiri keeps everything under `apps/mutaurosiri`. Publishing rules replaces them for both apps, so `firestore.rules` here holds both sections. If Nhaka Mutupo's rules change, copy them into the first section before publishing.
+
+| Path under `apps/mutaurosiri` | Contents |
+| --- | --- |
+| `users` | Name, email and role |
+| `drafts` | Changes being written or waiting, one for each saying |
+| `sayings` | The approved version, who wrote it and who approved it |
+| `public/content` | The one document the game reads, through `/api/content` |
+| `media` | Pictures added by reviewers, served from `/media/<id>` |
+| `notes`, `history` | Comments, and a record of every change |
 
 ## Icons
 

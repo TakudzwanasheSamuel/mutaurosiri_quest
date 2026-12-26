@@ -7,6 +7,7 @@ import { useContent } from '@/context/ContentContext';
 import { useGame } from '@/context/GameContext';
 import type { MutaurosiriItem } from '@/data/mutaurosiri';
 import { Button, Icon, IconButton, ProgressBar, Sheet, SoundButton, Txt } from '@/components/kit';
+import { UncheckedNote } from '@/components/content/UncheckedNote';
 import { ItemPicture } from '@/components/content/ItemPicture';
 import { AnswerForm } from '@/components/play/AnswerForm';
 import { Choices } from '@/components/play/Choices';
@@ -160,6 +161,7 @@ function Ask({ round, question, item }: Readonly<{ round: Round; question: Quest
             {item.english}
           </p>
           <p lang="en">{item.explanation}</p>
+          <UncheckedNote item={item} />
           <div className={s.actions}>
             <Button block onClick={next}>
               <Txt k={last ? 'seeResults' : 'next'} inline />

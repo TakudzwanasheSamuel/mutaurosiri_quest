@@ -1,12 +1,13 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import TeacherPage from '@/app/teacher/page';
 import { App } from '@/components/App';
 import { IdeophoneStage } from '@/components/content/IdeophoneStage';
 import { BASE_DATA, MutaurosiriCategory } from '@/data/mutaurosiri';
 import { EMPTY_GAME, GameState, LITERAL } from '@/lib/game';
-import { MUTAUROSIRI_STORAGE, loadCustomData } from '@/lib/mutaurosiri-utils';
+import { CONTENT_KEY } from '@/context/ContentContext';
+import { Saying, fromItem } from '@/lib/content';
+import { MUTAUROSIRI_STORAGE } from '@/lib/mutaurosiri-utils';
 import { asChoice } from '@/lib/saying';
 import { readJSON, writeJSON } from '@/lib/storage';
 import { chooseLanguage, renderApp } from './helpers';
@@ -278,28 +279,44 @@ describe('ideophone stage', () => {
   });
 });
 
-describe('teacher panel', () => {
-  it('needs the PIN, then saves an item', async () => {
-    renderApp(<TeacherPage />);
-    await user.type(screen.getByLabelText('Teacher PIN'), '9999');
-    await press('Unlock');
-    expect(screen.getByRole('alert')).toHaveTextContent('Incorrect PIN.');
-    await user.clear(screen.getByLabelText('Teacher PIN'));
-    await user.type(screen.getByLabelText('Teacher PIN'), '1234');
-    await press('Unlock');
-    await press('Add learning item');
-    expect(screen.getByRole('status')).toHaveTextContent('Please complete all required fields');
-    for (const [label, value] of [
-      ['Prompt', 'Chara chimwe ____'],
-      ['Answer', 'hachitswanyi inda'],
-      ['English meaning', 'One thumb cannot crush a louse.'],
-      ['Clue', 'Think of hands.'],
-      ['Explanation', 'People need each other.'],
-      ['Image URL or local path', '/mutaurosiri/hare_grass.svg'],
-    ])
-      await user.type(screen.getByLabelText(label), value);
-    await press('Add learning item');
-    expect(screen.getByRole('status')).toHaveTextContent('New item added');
-    expect(loadCustomData().proverbs?.[0]).toMatchObject({ id: 16, prompt: 'Chara chimwe ____' });
+describe('approved content', () => {
+  const reply = (body: unknown) => vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json(body))));
+  const edited: Saying = { ...fromItem('proverbs', BASE_DATA.proverbs[0]), english: 'Edited by reviewers.' };
+
+  it('replaces, removes and adds sayings, and marks the rest as unchecked', async () => {
+    reply({ items: { 1: edited, 2: { removed: true }, 900: { ...edited, id: 900, genre: 'ideophones', prompt: 'Bha', answer: 'falling' } }, showUnchecked: true });
+    chooseLanguage('en');
+    renderApp(<App />);
+    await press(/^Learn them all/);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bha' })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Zizi kugara muhuku' })).not.toBeInTheDocument();
+    await press('Tsuro pfupi haitemi');
+    expect(screen.getByText('Edited by reviewers.')).toBeInTheDocument();
+    expect(screen.queryByText(/Still being checked/)).not.toBeInTheDocument();
+    await press('Close');
+    await press('Kure kwegava');
+    expect(screen.getByText('Still being checked by our reviewers')).toBeInTheDocument();
+  });
+
+  it('waits for the round to end before changing anything', async () => {
+    let deliver = (_: Response) => {};
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(r => (deliver = r))));
+    await play('proverbs');
+    const { item } = current('proverbs');
+    await act(async () => deliver(Response.json({ items: { [item.id]: { removed: true } }, showUnchecked: true })));
+    await answerRight('proverbs');
+    expect(screen.getByText('You earned a star')).toBeInTheDocument();
+    await press('Leave');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Leave' }));
+    await press(/^Learn them all/);
+    expect(screen.getAllByRole('listitem')).toHaveLength(14);
+  });
+
+  it('keeps the last copy when offline', async () => {
+    writeJSON(CONTENT_KEY, { items: { 1: edited }, showUnchecked: false });
+    chooseLanguage('en');
+    renderApp(<App />);
+    await press(/^Learn them all/);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
   });
 });

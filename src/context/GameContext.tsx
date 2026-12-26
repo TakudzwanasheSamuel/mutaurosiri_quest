@@ -35,7 +35,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!contentReady || ready) return;
-    dispatch({ type: 'load', state: restore(readJSON<unknown>(MUTAUROSIRI_STORAGE.game, null), new Set(byId.keys())) });
+    dispatch({ type: 'load', state: restore(readJSON<unknown>(MUTAUROSIRI_STORAGE.game, null), byId) });
     setReady(true);
   }, [contentReady, ready, byId]);
 

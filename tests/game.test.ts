@@ -20,7 +20,7 @@ import {
 } from '@/lib/game';
 
 const { proverbs, metaphors, ideophones } = BASE_DATA;
-const ids = new Set(Object.values(BASE_DATA).flat().map(i => i.id));
+const byId = new Map(Object.values(BASE_DATA).flat().map(i => [i.id, i]));
 
 /** Repeatable randomness, so a failure can be reproduced. */
 function seeded(seed: number) {
@@ -226,18 +226,26 @@ describe('scores', () => {
 describe('opening a saved game', () => {
   it('brings back a round exactly', () => {
     const s = play(started(), wrong);
-    expect(restore(JSON.parse(JSON.stringify(s)), ids)).toEqual(s);
+    expect(restore(JSON.parse(JSON.stringify(s)), byId)).toEqual(s);
   });
 
   it.each([null, 'x', 7, [], {}, { progress: 5, round: 'no' }, { round: { steps: [] } }, { round: { steps: [null], wrong: [], results: [], at: 0 } }])('starts clean from %j', saved => {
-    expect(restore(saved, ids)).toEqual(EMPTY_GAME);
+    expect(restore(saved, byId)).toEqual(EMPTY_GAME);
+  });
+
+  it('drops a round whose words no longer spell the answer', () => {
+    const s = started();
+    const edited = new Map(byId);
+    edited.set(currentId(s), { ...byId.get(currentId(s))!, answer: 'something else entirely' });
+    expect(restore(s, edited).round).toBeNull();
+    expect(restore(s, edited).progress).toEqual(s.progress);
   });
 
   it('drops a round whose saying has been removed, and repairs bad stars', () => {
     const s = started();
-    const fewer = new Set([...ids].filter(i => i !== currentId(s)));
+    const fewer = new Map([...byId].filter(([id]) => id !== currentId(s)));
     expect(restore(s, fewer).round).toBeNull();
-    expect(restore({ progress: { 1: { stars: 99 }, 2: { stars: 'x' }, 3: { stars: -4, due: true } } }, ids).progress).toEqual({
+    expect(restore({ progress: { 1: { stars: 99 }, 2: { stars: 'x' }, 3: { stars: -4, due: true } } }, byId).progress).toEqual({
       1: { stars: 3, due: false },
       3: { stars: 0, due: true },
     });

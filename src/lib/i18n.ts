@@ -100,7 +100,7 @@ export const STRINGS = {
   meaning: { en: 'What it means', sn: 'Zvazvinoreva' },
   whenUsed: { en: 'How it is used', sn: 'Mashandisirwo' },
   watchAgain: { en: 'Tap the word to see it again', sn: 'Dzvanya izwi urionezve' },
-  teachers: { en: 'Teachers', sn: 'Vadzidzisi' },
+  beingChecked: { en: 'Still being checked by our reviewers', sn: 'Vaongorori vachiri kuzviongorora' },
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useContent } from '@/context/ContentContext';
 import { useGame } from '@/context/GameContext';
 import type { MutaurosiriCategory } from '@/data/mutaurosiri';
 import { HomeScreen } from './screens/HomeScreen';
@@ -20,6 +21,7 @@ type Screen = 'home' | 'setup' | 'play' | 'learn' | 'language';
 export function App() {
   const { ready: settingsReady, lang } = useApp();
   const { ready: gameReady, round, start, leave } = useGame();
+  const { settle } = useContent();
   const [stack, setStack] = useState<Screen[]>(['home']);
   const [genre, setGenre] = useState<MutaurosiriCategory>('proverbs');
   const screen = stack[stack.length - 1];
@@ -51,6 +53,11 @@ export function App() {
     resumed.current = true;
     if (round) open('play');
   }, [gameReady, round, open]);
+
+  // Newly approved content comes in between rounds, never during one.
+  useEffect(() => {
+    if (gameReady && !round && screen !== 'play') settle();
+  }, [gameReady, round, screen, settle]);
 
   // Leaving the round, by any route, ends it. Stars are already saved.
   const previous = useRef<Screen>(screen);

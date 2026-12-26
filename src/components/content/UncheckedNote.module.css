@@ -1,0 +1,11 @@
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.note svg {
+  flex-shrink: 0;
+}

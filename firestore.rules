@@ -1,0 +1,239 @@
+rules_version = '2';
+
+// Rules for the shared Firebase project "wezalapa", used by two apps:
+//   Nhaka Mutupo      root collections (the first section, copied from its own repository)
+//   Mutaurosiri Quest everything under apps/mutaurosiri (the second section)
+// Publishing replaces the rules for BOTH apps. Always publish this whole file.
+
+// Nhaka Mutupo security rules.
+// Children read verified content, plus entries waiting for review while an admin has
+// "show entries waiting for review" switched on. Everything else needs an approved account.
+// Paste into Firebase console > Firestore Database > Rules, or deploy with:
+//   npx firebase-tools deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Keep in step with BOOTSTRAP_ADMINS in src/lib/firebase/config.ts.
+    function adminEmails() { return ['takudzwanashesamuel@gmail.com']; }
+
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function role() {
+      return signedIn() && exists(profilePath()) ? get(profilePath()).data.role : 'none';
+    }
+    function isAdmin() { return role() == 'admin'; }
+    function isReviewer() { return role() == 'reviewer' || role() == 'admin'; }
+    function validStatus(s) { return s in ['pending', 'verified', 'unresolved']; }
+    function showPending() {
+      return exists(/databases/$(database)/documents/settings/public)
+        && get(/databases/$(database)/documents/settings/public).data.showPending == true;
+    }
+    function publiclyVisible(status) {
+      return status == 'verified' || (status == 'pending' && showPending());
+    }
+
+    // People. New accounts start as "pending" until an admin approves them.
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && (request.resource.data.role == 'pending'
+            || (request.resource.data.role == 'admin' && request.auth.token.email in adminEmails()));
+      // People may edit their own name but never their own role.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Totem entries. The game reads verified ones; reviewers read and edit everything.
+    match /totems/{id} {
+      allow read: if publiclyVisible(resource.data.status) || isReviewer();
+      allow create, update: if isReviewer() && validStatus(request.resource.data.status)
+        && request.resource.data.id == id;
+      allow delete: if isAdmin();
+
+      match /notes/{noteId} {
+        allow read: if isReviewer();
+        allow create: if isReviewer() && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() < 4000;
+        allow delete: if isAdmin() || (isReviewer() && resource.data.authorId == request.auth.uid);
+      }
+    }
+
+    // Pictures (animals and symbols), with the same rules as entries.
+    match /pictures/{id} {
+      allow read: if publiclyVisible(resource.data.status) || isReviewer();
+      allow create, update: if isReviewer() && validStatus(request.resource.data.status)
+        && request.resource.data.id == id;
+      allow delete: if isAdmin();
+    }
+
+    // Site-wide settings, read by the game. Only admins change them.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Sources are public so the game can credit them.
+    match /sources/{id} {
+      allow read: if true;
+      allow create, update: if isReviewer();
+      allow delete: if isAdmin();
+    }
+
+    // Pronunciation recordings: anyone can listen, reviewers record.
+    match /audio/{id} {
+      allow read: if true;
+      allow write: if isReviewer();
+    }
+
+    // Change history: reviewers can read; entries are added, never edited.
+    match /history/{id} {
+      allow read: if isReviewer();
+      allow create: if isReviewer() && request.resource.data.by == request.auth.uid;
+    }
+
+    // ───────────────────────── Mutaurosiri Quest ─────────────────────────
+    // Everything lives under apps/mutaurosiri, apart from Nhaka Mutupo above.
+    //
+    // Two people stand behind everything the game shows. One writes a draft and
+    // sends it for approval; a different reviewer approves it. The approval copies
+    // the draft into `sayings` and `public/content` in one step, and these rules
+    // refuse it unless all three match.
+    match /apps/mutaurosiri {
+      // Keep in step with OWNERS in src/lib/firebase-config.ts (mutaurosiri_quest).
+      function owners() { return ['takudzwanashesamuel@gmail.com']; }
+      // An address counts only once its owner has proved it is theirs.
+      function confirmed() { return request.auth != null && request.auth.token.email_verified == true; }
+      function myPath() { return /databases/$(database)/documents/apps/mutaurosiri/users/$(request.auth.uid); }
+      function me() { return get(myPath()).data; }
+      function myRole() { return confirmed() && exists(myPath()) ? me().role : 'none'; }
+      function admin() { return myRole() == 'admin'; }
+      function reviewer() { return myRole() in ['reviewer', 'admin']; }
+      function signedBy(d) { return d.by == request.auth.uid && d.byName == me().name && d.at == request.time; }
+      function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
+      function validSaying(s, id) {
+        return s.keys().hasOnly(['id', 'genre', 'prompt', 'answer', 'accept', 'clue', 'english', 'explanation', 'difficulty', 'image', 'sources'])
+          && s.id is int && string(s.id) == id
+          && s.genre in ['proverbs', 'metaphors', 'ideophones']
+          && text(s.prompt, 200) && text(s.answer, 200) && text(s.clue, 300)
+          && text(s.english, 300) && text(s.explanation, 600) && text(s.sources, 500)
+          && s.difficulty in [1, 2, 3]
+          && s.accept is list && s.accept.size() <= 12
+          && s.image is string && s.image.matches('^(/mutaurosiri/[a-z0-9_]+[.]svg|/media/[A-Za-z0-9]{10,40})$');
+      }
+
+      match /users/{uid} {
+        allow read: if (confirmed() && request.auth.uid == uid) || admin();
+        allow create: if confirmed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'role', 'createdAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.email == request.auth.token.email
+          && text(request.resource.data.name, 80)
+          && (request.resource.data.role == 'pending'
+              || (request.resource.data.role == 'admin' && request.auth.token.email in owners()));
+        // Admins change other people's roles, never their own.
+        allow update: if admin() && uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['pending', 'reviewer', 'admin'];
+      }
+
+      match /drafts/{id} {
+        function validDraft(d) {
+          return d.keys().hasOnly(['kind', 'content', 'status', 'by', 'byName', 'at'])
+            && signedBy(d)
+            && d.status in ['open', 'submitted']
+            && ((d.kind == 'remove' && d.content == null)
+                || (d.kind == 'edit' && (validSaying(d.content, id)
+                    // Unfinished work can be saved, but not sent.
+                    || (d.status == 'open' && d.content is map && d.content.size() <= 11))));
+        }
+        allow read: if reviewer();
+        allow create: if reviewer() && validDraft(request.resource.data);
+        allow update: if reviewer() && (
+          // Whoever changes a draft becomes its writer, and so cannot approve it.
+          validDraft(request.resource.data)
+          || (resource.data.status == 'submitted' && resource.data.by != request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reason', 'returnedBy'])
+              && request.resource.data.status == 'returned'
+              && request.resource.data.returnedBy == me().name
+              && text(request.resource.data.reason, 500)));
+        allow delete: if reviewer() && (
+          resource.data.by == request.auth.uid
+          || admin()
+          || (getAfter(/databases/$(database)/documents/apps/mutaurosiri/sayings/$(id)).data.approvedBy == request.auth.uid
+              && getAfter(/databases/$(database)/documents/apps/mutaurosiri/sayings/$(id)).data.approvedAt == request.time));
+      }
+
+      // The approved version of each saying. Written only by approving someone else's draft.
+      match /sayings/{id} {
+        function draft() { return get(/databases/$(database)/documents/apps/mutaurosiri/drafts/$(id)).data; }
+        function live() { return getAfter(/databases/$(database)/documents/apps/mutaurosiri/public/content).data; }
+        function approves(s) {
+          return s.keys().hasOnly(['content', 'removed', 'by', 'byName', 'approvedBy', 'approvedByName', 'approvedAt'])
+            && draft().status == 'submitted'
+            && draft().by != request.auth.uid
+            && s.by == draft().by && s.byName == draft().byName
+            && s.approvedBy == request.auth.uid && s.approvedByName == me().name
+            && s.approvedAt == request.time
+            && s.content == draft().content
+            && s.removed == (draft().kind == 'remove')
+            && !existsAfter(/databases/$(database)/documents/apps/mutaurosiri/drafts/$(id))
+            && live().changed == id;
+        }
+        allow read: if reviewer();
+        allow create, update: if reviewer() && approves(request.resource.data);
+      }
+
+      // The one document the game reads.
+      match /public/content {
+        function publishes(before) {
+          let now = request.resource.data;
+          let s = getAfter(/databases/$(database)/documents/apps/mutaurosiri/sayings/$(now.changed)).data;
+          return now.keys().hasOnly(['items', 'showUnchecked', 'changed'])
+            && s.approvedBy == request.auth.uid && s.approvedAt == request.time
+            && now.items.diff(before).affectedKeys().hasOnly([now.changed])
+            && now.items[now.changed] == (s.removed ? { 'removed': true } : s.content);
+        }
+        function emptyStart(d) { return d.keys().hasOnly(['items', 'showUnchecked', 'changed']) && d.items.size() == 0 && d.changed == ''; }
+
+        allow get: if true;
+        allow create: if (admin() && emptyStart(request.resource.data) && request.resource.data.showUnchecked is bool)
+          || (reviewer() && request.resource.data.showUnchecked == true && publishes({}));
+        allow update: if (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['showUnchecked'])
+              && request.resource.data.showUnchecked is bool)
+          || (reviewer() && request.resource.data.showUnchecked == resource.data.showUnchecked && publishes(resource.data.items));
+      }
+
+      // Pictures. Never changed or replaced, so an approved saying keeps the picture that was approved.
+      match /media/{id} {
+        allow get: if true;
+        allow create: if reviewer()
+          && request.resource.data.keys().hasOnly(['data', 'type', 'by', 'byName', 'at'])
+          && signedBy(request.resource.data)
+          && request.resource.data.type in ['image/webp', 'image/jpeg', 'image/png']
+          && text(request.resource.data.data, 900000);
+      }
+
+      match /notes/{id} {
+        allow read: if reviewer();
+        allow create: if reviewer()
+          && request.resource.data.keys().hasOnly(['sayingId', 'text', 'by', 'byName', 'at'])
+          && signedBy(request.resource.data)
+          && text(request.resource.data.sayingId, 20) && text(request.resource.data.text, 2000);
+        allow delete: if reviewer() && resource.data.by == request.auth.uid;
+      }
+
+      // What happened and who did it. Added to, never edited.
+      match /history/{id} {
+        allow read: if reviewer();
+        allow create: if reviewer()
+          && request.resource.data.keys().hasOnly(['sayingId', 'summary', 'by', 'byName', 'at'])
+          && signedBy(request.resource.data)
+          && request.resource.data.sayingId is string && text(request.resource.data.summary, 300);
+      }
+    }
+  }
+}
